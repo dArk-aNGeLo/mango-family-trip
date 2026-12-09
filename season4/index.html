@@ -78,7 +78,7 @@
     <!-- ==================== TAB 0: 카드뉴스 첫 화면 (전체일정 · 1~6일차 스와이프) ==================== -->
     <section id="panel-cards" class="tab-panel active space-y-4">
       <!-- Quick Jump Chips -->
-      <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm flex items-center justify-between gap-2">
+      <div id="cardNewsStickyBar" class="sticky z-30 bg-white/95 backdrop-blur rounded-2xl p-3 border border-slate-200 shadow-md flex items-center justify-between gap-2" style="top: var(--header-h, 104px);">
         <div id="cardNewsChips" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
         <span id="cardNewsCounter" class="text-xs font-extrabold text-ocean-800 bg-ocean-50 border border-ocean-200 px-2.5 py-1 rounded-full shrink-0">1 / 8</span>
       </div>
@@ -369,30 +369,11 @@
         </div>
       </div>
 
-      <!-- Updated Budget Dashboard -->
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <span class="text-xs font-semibold text-ocean-700">아버지 여행자금 지원 10,000,000원 기준</span>
-            <h3 class="text-lg font-bold text-slate-900">확정 지출 <span class="text-sunset-600">8,323,172원</span> <span class="text-sm font-normal text-slate-500">(83.2%)</span></h3>
-          </div>
-          <div class="text-right">
-            <div class="text-xs text-slate-500">지원금 잔여 (현지 경비 활용)</div>
-            <div class="text-lg font-extrabold text-ocean-700">1,676,828원</div>
-          </div>
-        </div>
-        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden flex">
-          <div class="bg-ocean-600 h-full" style="width: 54.5%" title="항공 5,450,200원"></div>
-          <div class="bg-sunset-500 h-full" style="width: 28.0%" title="숙소 2,798,422원"></div>
-          <div class="bg-amber-400 h-full" style="width: 0.7%" title="차량 74,550원"></div>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-ocean-600"></span><span>항공 <strong>5,450,200원</strong></span></div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sunset-500"></span><span>숙소 <strong>2,798,422원</strong></span></div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span>차량 <strong>74,550원</strong></span></div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span><span>잔여 <strong>1,676,828원</strong></span></div>
-        </div>
-      </div>
+      <!-- Dynamic Budget Dashboard (1,000만 원 지원금 + 초과분 곗돈) -->
+      <div id="budgetDashboard" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4"></div>
+
+      <!-- Editable Food & Tour/Massage Budget Planner -->
+      <div id="variableBudgetContainer" class="space-y-4"></div>
 
       <div class="space-y-3">
         <h3 class="text-base font-bold text-slate-900 px-1">🏨 확정 숙소 (총 5박)</h3>
@@ -974,6 +955,27 @@
       }
     ];
 
+    const FIXED_BUDGET = { air: 5450200, accom: 2798422, car: 74550, support: 10000000 };
+    const DEFAULT_BUDGET_ITEMS = [
+      { id: "bf1", cat: "food", day: "1일차", title: "공항 저녁 식사", note: "출국 전 서울·부산 공항 각자 식사 (10인)", krw: 150000 },
+      { id: "bf2", cat: "food", day: "2일차", title: "아점 (소나시 맛집)", note: "오케이비스트로·나항센·껌디디 중 선택 (10인)", krw: 120000 },
+      { id: "bf3", cat: "food", day: "2일차", title: "저녁 & 부이페스트 야시장", note: "선셋타운 식사 및 야시장 간식·맥주 (10인)", krw: 180000 },
+      { id: "bf4", cat: "food", day: "3일차", title: "아침 간편식 & 점심 롯데리아", note: "루나솔 간편식 + 혼똔섬 워터파크 중식 (10인)", krw: 130000 },
+      { id: "bf5", cat: "food", day: "3일차", title: "저녁 숙소 내 배달식사", note: "물놀이 후 루나솔 객실 배달 식사 (10인)", krw: 140000 },
+      { id: "bf6", cat: "food", day: "4일차", title: "점심 풀빌라 풀사이드바", note: "뉴월드 리조트 풀사이드바 (10인)", krw: 200000 },
+      { id: "bf7", cat: "food", day: "4일차", title: "저녁 풀빌라 배달 & 야식", note: "독채 풀빌라 배달음식·음료·과일 (10인)", krw: 160000 },
+      { id: "bf8", cat: "food", day: "5일차", title: "점심 간편식·카페", note: "풀빌라 휴양 중 가벼운 간식·음료 (10인)", krw: 100000 },
+      { id: "bf9", cat: "food", day: "5일차", title: "★ 라페스타 힐튼 씨엘로 (ET2FRS)", note: "BBQ 3세트(28.9만)+파스타·라자냐·음료(아너스 단품할인)", krw: 415000 },
+      { id: "bf10", cat: "food", day: "6일차", title: "점심 & 출국 전 저녁식사", note: "여행자거리·공항 이동 전 식사 (10인)", krw: 220000 },
+      { id: "bt1", cat: "tour", day: "2일차", title: "더 노블 이발소 & 스파", note: "세안·귀청소·전신 마사지 90분 (10인)", krw: 150000 },
+      { id: "bt2", cat: "tour", day: "2일차", title: "선셋타운 버기투어 (쿠마)", note: "가족별 촬영+인화사진 패키지 50만동", krw: 25350 },
+      { id: "bt3", cat: "tour", day: "3일차", title: "혼똔섬 케이블카·워터파크·키스브릿지", note: "입장 티켓 10매 (성인 8 + 소아 2)", krw: 360000 },
+      { id: "bt4", cat: "tour", day: "남부", title: "남부 마사지 1회", note: "선셋타운/켐비치 인근 스파 (10인 · 60~90분)", krw: 250000 },
+      { id: "bt5", cat: "tour", day: "5일차", title: "키스 오브 더 씨 쇼 (뉴월드 특가)", note: "푸꾸옥고스트 2박 옵션 220만동 (10인 전원)", krw: 111540 },
+      { id: "bt6", cat: "tour", day: "6일차", title: "마지막날 여행자거리 마사지 1회", note: "출국 전 90분 마사지 + 짐보관·샤워 (10인)", krw: 250000 },
+      { id: "bt7", cat: "tour", day: "기타", title: "출국일 렌트·그랩·공동 예비비", note: "6일차 차량·킹콩마트 공용간식·예비비", krw: 200000 }
+    ];
+
     // ===== 4. STATE & PERSISTENCE (localStorage + URL Hash Sharing) =====
     let state = {
       activeTab: 'planner',
@@ -989,7 +991,8 @@
       plan: JSON.parse(JSON.stringify(DEFAULT_PLAN)),
       customPlaces: {},
       menuOrders: { "m_mk1": 2, "m_mk5": 2, "m_ct1": 3, "m_ct2": 3, "m_tc1": 8, "m_tc2": 2 },
-      checked: {}
+      checked: {},
+      budgetItems: JSON.parse(JSON.stringify(DEFAULT_BUDGET_ITEMS))
     };
 
     function loadState() {
@@ -1003,6 +1006,7 @@
           if (emb.customPlaces) state.customPlaces = emb.customPlaces;
           if (emb.menuOrders) state.menuOrders = emb.menuOrders;
           if (emb.checked) state.checked = emb.checked;
+          if (Array.isArray(emb.budgetItems)) state.budgetItems = emb.budgetItems;
           if (emb.rate) state.rate = emb.rate;
           if (typeof emb.seniorMode === 'boolean') state.seniorMode = emb.seniorMode;
           loadedFromSnapshot = true;
@@ -1018,6 +1022,7 @@
           if (shared.customPlaces) state.customPlaces = shared.customPlaces;
           if (shared.menuOrders) state.menuOrders = shared.menuOrders;
           if (shared.checked) state.checked = shared.checked;
+          if (Array.isArray(shared.budgetItems)) state.budgetItems = shared.budgetItems;
           if (shared.rate) state.rate = shared.rate;
           showToast('가족이 공유한 최신 여행 일정을 불러왔습니다!');
           return;
@@ -1026,13 +1031,14 @@
       if (loadedFromSnapshot) return;
       // 2) Fallback to localStorage
       try {
-        const raw = localStorage.getItem('mango_s4_planner_v6');
+        const raw = localStorage.getItem('mango_s4_planner_v7');
         if (raw) {
           const saved = JSON.parse(raw);
           if (saved.plan) state.plan = saved.plan;
           if (saved.customPlaces) state.customPlaces = saved.customPlaces;
           if (saved.menuOrders) state.menuOrders = saved.menuOrders;
           if (saved.checked) state.checked = saved.checked;
+          if (Array.isArray(saved.budgetItems)) state.budgetItems = saved.budgetItems;
           if (saved.rate) state.rate = saved.rate;
           if (typeof saved.seniorMode === 'boolean') state.seniorMode = saved.seniorMode;
         }
@@ -1047,11 +1053,12 @@
 
     function saveState() {
       try {
-        localStorage.setItem('mango_s4_planner_v6', JSON.stringify({
+        localStorage.setItem('mango_s4_planner_v7', JSON.stringify({
           plan: state.plan,
           customPlaces: state.customPlaces,
           menuOrders: state.menuOrders,
           checked: state.checked,
+          budgetItems: state.budgetItems,
           rate: state.rate,
           seniorMode: state.seniorMode
         }));
@@ -1818,7 +1825,152 @@
     document.querySelectorAll('.quick-vnd').forEach(b => b.addEventListener('click', () => { vndInput.value = b.dataset.vnd; calcFromVnd(); }));
     document.querySelectorAll('.home-copy-btn').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy, b.dataset.label)));
 
+
+    function renderBudgetPlanner() {
+      const dash = document.getElementById('budgetDashboard');
+      const wrap = document.getElementById('variableBudgetContainer');
+      if (!dash || !wrap) return;
+
+      const items = Array.isArray(state.budgetItems) ? state.budgetItems : DEFAULT_BUDGET_ITEMS;
+      const fixedTotal = FIXED_BUDGET.air + FIXED_BUDGET.accom + FIXED_BUDGET.car; // 8,323,172
+      const foodTotal = items.filter(x => x.cat === 'food').reduce((s, x) => s + (Number(x.krw) || 0), 0);
+      const tourTotal = items.filter(x => x.cat === 'tour').reduce((s, x) => s + (Number(x.krw) || 0), 0);
+      const grandTotal = fixedTotal + foodTotal + tourTotal;
+      const diff = grandTotal - FIXED_BUDGET.support;
+      const isOver = diff > 0;
+      const barMax = Math.max(FIXED_BUDGET.support, grandTotal);
+      const pct = (v) => ((v / barMax) * 100).toFixed(1) + '%';
+
+      dash.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-semibold text-ocean-700">아버지 여행자금 지원 10,000,000원 기준 (초과분 곗돈 처리)</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
+              총 예상 경비 <span class="text-sunset-600">${grandTotal.toLocaleString()}원</span>
+              <span class="text-xs font-normal text-slate-500">(고정 ${fixedTotal.toLocaleString()} + 식비·관광 ${(foodTotal + tourTotal).toLocaleString()})</span>
+            </h3>
+          </div>
+          <div class="px-3.5 py-2 rounded-xl border ${isOver ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'} text-right">
+            <div class="text-[11px] font-bold">${isOver ? '💰 1,000만 원 초과 → 곗돈 충당액' : '🟢 지원금 내 여유 잔액'}</div>
+            <div class="text-lg font-extrabold">${isOver ? '+' + diff.toLocaleString() : Math.abs(diff).toLocaleString()}원</div>
+          </div>
+        </div>
+
+        <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden flex relative" title="총 예상 경비 구성">
+          <div class="bg-ocean-600 h-full" style="width:${pct(FIXED_BUDGET.air)}" title="항공 ${FIXED_BUDGET.air.toLocaleString()}원"></div>
+          <div class="bg-sunset-500 h-full" style="width:${pct(FIXED_BUDGET.accom)}" title="숙소 ${FIXED_BUDGET.accom.toLocaleString()}원"></div>
+          <div class="bg-amber-400 h-full" style="width:${pct(FIXED_BUDGET.car)}" title="차량 ${FIXED_BUDGET.car.toLocaleString()}원"></div>
+          <div class="bg-emerald-500 h-full" style="width:${pct(foodTotal)}" title="예상 식비 ${foodTotal.toLocaleString()}원"></div>
+          <div class="bg-indigo-500 h-full" style="width:${pct(tourTotal)}" title="예상 관광·마사지 ${tourTotal.toLocaleString()}원"></div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-ocean-600 shrink-0"></span><span>항공 <strong>${FIXED_BUDGET.air.toLocaleString()}원</strong></span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sunset-500 shrink-0"></span><span>숙소 <strong>${FIXED_BUDGET.accom.toLocaleString()}원</strong></span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span><span>차량 <strong>${FIXED_BUDGET.car.toLocaleString()}원</strong></span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span><span>식비 <strong>${foodTotal.toLocaleString()}원</strong></span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0"></span><span>관광·스파 <strong>${tourTotal.toLocaleString()}원</strong></span></div>
+        </div>
+      `;
+
+      const renderSection = (cat, title, badgeCls, sub) => {
+        const list = items.filter(x => x.cat === cat);
+        const total = cat === 'food' ? foodTotal : tourTotal;
+        return `
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-base font-extrabold text-slate-900">${title}</h4>
+                <p class="text-xs text-slate-500">${sub}</p>
+              </div>
+              <span class="px-3 py-1 rounded-xl ${badgeCls} text-xs font-extrabold">소계 ${total.toLocaleString()}원</span>
+            </div>
+            <div class="space-y-2">
+              ${list.map(it => `
+                <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5">
+                      <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold text-slate-600 shrink-0">${it.day}</span>
+                      <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">${it.title}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 mt-0.5 truncate">${it.note || ''}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+                    <input type="number" step="5000" min="0" data-bid="${it.id}" value="${Number(it.krw) || 0}" class="budget-krw-input w-28 text-right px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+                    <span class="text-xs font-bold text-slate-500">원</span>
+                    <button type="button" data-del-bid="${it.id}" title="항목 삭제" class="budget-del-btn w-7 h-7 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 text-slate-400 hover:text-rose-600 text-xs font-bold">×</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
+              <input type="text" data-add-day="${cat}" placeholder="일차(예: 4일차)" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              <input type="text" data-add-title="${cat}" placeholder="새 항목명 (예: 망고빙수·카페)" class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+              <input type="number" step="5000" min="0" data-add-krw="${cat}" placeholder="금액(원)" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs text-right" />
+              <button type="button" data-add-btn="${cat}" class="budget-add-btn px-3 py-1.5 rounded-lg bg-ocean-700 hover:bg-ocean-800 text-white text-xs font-bold">+ 추가</button>
+            </div>
+          </div>
+        `;
+      };
+
+      wrap.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          ${renderSection('food', '🍽️ 예상 식비 (직접 수정 가능)', 'bg-emerald-50 text-emerald-800 border border-emerald-200', '씨엘로 예약분(41.5만 원) 포함 · 인원·메뉴에 맞춰 금액 수정 가능')}
+          ${renderSection('tour', '💆 관광 · 마사지 · 쇼 (직접 수정 가능)', 'bg-indigo-50 text-indigo-800 border border-indigo-200', '이발관 · 남부 마사지 1회 · 여행자거리 마사지 1회 · 쇼/티켓 포함')}
+        </div>
+        <div class="flex justify-end">
+          <button type="button" id="resetBudgetBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">↺ 식비·관광 기본 예산으로 초기화</button>
+        </div>
+      `;
+
+      wrap.querySelectorAll('.budget-krw-input').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const id = e.target.dataset.bid;
+          const val = Math.max(0, Number(e.target.value) || 0);
+          const target = state.budgetItems.find(x => x.id === id);
+          if (target) {
+            target.krw = val;
+            saveState();
+            renderBudgetPlanner();
+          }
+        });
+      });
+
+      wrap.querySelectorAll('.budget-del-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.delBid;
+          state.budgetItems = state.budgetItems.filter(x => x.id !== id);
+          saveState();
+          renderBudgetPlanner();
+        });
+      });
+
+      wrap.querySelectorAll('.budget-add-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = btn.dataset.addBtn;
+          const day = (wrap.querySelector(`[data-add-day="${cat}"]`).value || '추가').trim();
+          const title = (wrap.querySelector(`[data-add-title="${cat}"]`).value || '').trim();
+          const krw = Math.max(0, Number(wrap.querySelector(`[data-add-krw="${cat}"]`).value) || 0);
+          if (!title) { showToast('항목명을 입력해 주세요.'); return; }
+          state.budgetItems.push({ id: 'bc_' + Date.now(), cat, day, title, note: '사용자 직접 추가', krw });
+          saveState();
+          renderBudgetPlanner();
+        });
+      });
+
+      const resetBtn = document.getElementById('resetBudgetBtn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          state.budgetItems = JSON.parse(JSON.stringify(DEFAULT_BUDGET_ITEMS));
+          saveState();
+          renderBudgetPlanner();
+          showToast('기본 예상 식비·관광 예산으로 복원했습니다.');
+        });
+      }
+    }
+
     function renderBookings() {
+      renderBudgetPlanner();
       document.getElementById('accomContainer').innerHTML = ACCOM_DATA.map(a => `
         <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
           <div class="flex flex-wrap items-start justify-between gap-2">
@@ -2144,6 +2296,7 @@
     function goCard(idx) {
       cardIndex = (idx + CARD_LABELS.length) % CARD_LABELS.length;
       renderCardNews();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function openGmapsForDay(dayNum) {
@@ -2153,6 +2306,17 @@
       const parts = stops.map(p => (p.lat && p.lng) ? `${p.lat},${p.lng}` : encodeURIComponent(`${p.name} Phu Quoc`));
       window.open(`https://www.google.com/maps/dir/${parts.join('/')}`, '_blank', 'noopener');
     }
+
+
+    function syncHeaderHeightVar() {
+      const hdr = document.querySelector('header');
+      if (hdr) {
+        document.documentElement.style.setProperty('--header-h', (hdr.offsetHeight + 6) + 'px');
+      }
+    }
+    window.addEventListener('resize', syncHeaderHeightVar);
+    window.addEventListener('DOMContentLoaded', syncHeaderHeightVar);
+    setTimeout(syncHeaderHeightVar, 100);
 
     function renderCardNews() {
       const chipsEl = document.getElementById('cardNewsChips');
@@ -2488,7 +2652,7 @@
               const imgEl = document.getElementById('heroBannerImg');
               if (imgEl && !imgEl.src.startsWith('data:')) imgEl.src = data.config.bannerImage;
             }
-            if (data.rate && !localStorage.getItem('mango_s4_planner_v6')) {
+            if (data.rate && !localStorage.getItem('mango_s4_planner_v7')) {
               state.rate = Number(data.rate) || state.rate;
               rateInput.value = state.rate;
             }
