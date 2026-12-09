@@ -647,7 +647,7 @@
         familyFit: "소나시→선셋타운 이동 길목(수오이론)! 70대 부모님 침향차·향 체험 만족도 높음",
         cons: "침향 팔찌·오일 등 기념품 판매 코스가 포함되어 있어 구매 의사가 없으면 가볍게 둘러보기 권장.",
         tip: "Số 59 ấp Suối Lớn 위치. 소나시에서 남부로 내려가는 직선 동선에 딱 맞습니다.",
-        mapPos: { 2: [64, 55] }
+        mapPos: { 2: [61, 31] }
       },
       "bee_farm": {
         id: "bee_farm", name: "벌꿀농장 (Mật Ong Rừng · 수오이론)", cat: "관광", region: "남부",
@@ -657,7 +657,7 @@
         familyFit: "침향마을 바로 인근(수오이론)! 아이들 꿀벌 체험·천연 야생꿀 무료 시식 가능",
         cons: "소규모 농장이라 시설은 소박하며, 비·강풍 시 또는 4세 미만·벌 알레르기는 체험 제한.",
         tip: "Tổ 7 ấp Suối Lớn 위치! 침향마을과 차로 5분 거리라 4시간 남부 렌트 동선에 완벽합니다.",
-        mapPos: { 2: [61, 31] }
+        mapPos: { 2: [64, 55] }
       },
       "lunasol": {
         id: "lunasol", name: "루나 솔 선셋 아파트먼트", cat: "숙소", region: "선셋타운",
@@ -830,7 +830,7 @@
 
     const DEFAULT_PLAN = {
       1: ["pqc_airport", "ara_hotel"],
-      2: ["ara_hotel", "okei_bistro", "noble_spa", "nahang_sen", "bee_farm", "agarwood_village", "lunasol", "thuan_kieu", "runam"],
+      2: ["ara_hotel", "okei_bistro", "noble_spa", "nahang_sen", "agarwood_village", "bee_farm", "lunasol", "thuan_kieu", "runam"],
       3: ["lunasol", "hon_thom", "kiss_bridge", "goc_viet"],
       4: ["lunasol", "new_world", "com_tho"],
       5: ["new_world", "saigon_house", "times_corner", "kiss_show"],
@@ -1007,7 +1007,7 @@
       if (loadedFromSnapshot) return;
       // 2) Fallback to localStorage
       try {
-        const raw = localStorage.getItem('mango_s4_planner_v4');
+        const raw = localStorage.getItem('mango_s4_planner_v5');
         if (raw) {
           const saved = JSON.parse(raw);
           if (saved.plan) state.plan = saved.plan;
@@ -1028,7 +1028,7 @@
 
     function saveState() {
       try {
-        localStorage.setItem('mango_s4_planner_v4', JSON.stringify({
+        localStorage.setItem('mango_s4_planner_v5', JSON.stringify({
           plan: state.plan,
           customPlaces: state.customPlaces,
           menuOrders: state.menuOrders,
@@ -2349,7 +2349,7 @@
               const imgEl = document.getElementById('heroBannerImg');
               if (imgEl && !imgEl.src.startsWith('data:')) imgEl.src = data.config.bannerImage;
             }
-            if (data.rate && !localStorage.getItem('mango_s4_planner_v4')) {
+            if (data.rate && !localStorage.getItem('mango_s4_planner_v5')) {
               state.rate = Number(data.rate) || state.rate;
               rateInput.value = state.rate;
             }
