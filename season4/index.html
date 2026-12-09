@@ -2186,14 +2186,13 @@
             <div class="space-y-1.5">
               ${[1,2,3,4,5,6].map(d => {
                 const m = DAY_MAPS[d];
-                const cnt = (state.plan[d] || []).length;
                 return `
-                  <button type="button" data-jump-day="${d}" class="cn-jump-day w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-ocean-50 border border-slate-200 hover:border-ocean-300 flex items-center justify-between gap-2 transition-colors">
+                  <button type="button" data-jump-day="${d}" class="cn-jump-day w-full text-left px-4 py-3 rounded-2xl bg-slate-50 hover:bg-ocean-50 border border-slate-200 hover:border-ocean-300 flex items-center justify-between gap-2 transition-colors">
                     <div class="min-w-0">
-                      <span class="text-xs font-extrabold text-sunset-600 mr-1.5">${m.label}</span>
-                      <span class="text-xs sm:text-sm font-bold text-slate-900">${m.theme}</span>
+                      <span class="text-xs sm:text-sm font-extrabold text-sunset-600 mr-2">${m.label}</span>
+                      <span class="text-sm sm:text-base font-extrabold text-slate-900">${m.theme}</span>
                     </div>
-                    <span class="text-[11px] font-bold text-ocean-700 shrink-0">${cnt}곳 ▸</span>
+                    <span class="text-sm font-extrabold text-ocean-700 shrink-0">▸</span>
                   </button>
                 `;
               }).join('')}
@@ -2211,44 +2210,46 @@
         const srBtn = document.getElementById('cnGoSeniorBtn');
         if (srBtn) srBtn.addEventListener('click', () => { state.seniorMode = true; saveState(); applySeniorModeUI(); });
       } else if (cardIndex >= 1 && cardIndex <= 6) {
-        // Cards 1~6: 일차별 카드뉴스
+        // Cards 1~6: 일차별 카드뉴스 (큰 경로 · 즐길거리 · 숙소 중심 큰글씨, 식당·카페 제외)
         const d = cardIndex;
         const m = DAY_MAPS[d];
-        const stops = (state.plan[d] || []).map(getPlace).filter(Boolean);
+        const majorStops = (state.plan[d] || [])
+          .map(getPlace)
+          .filter(p => p && p.cat !== '식당' && p.cat !== '카페');
+        const catBadge = (cat) => {
+          if (cat === '숙소') return { label: '숙소', cls: 'bg-emerald-100 text-emerald-900' };
+          if (cat === '교통') return { label: '이동', cls: 'bg-slate-200 text-slate-800' };
+          return { label: '즐길거리', cls: 'bg-orange-100 text-orange-900' };
+        };
         bodyEl.innerHTML = `
           <div class="relative bg-[#dcefed]">
             <img src="${m.img}" alt="${m.label} 일러스트 지도" class="w-full aspect-[16/9] object-cover block" />
-            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
-              <span class="px-3 py-1 rounded-full bg-sunset-600 text-white text-xs font-extrabold shadow">${m.label}</span>
-              <span class="px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-xs font-bold backdrop-blur">🛏️ ${m.stay}</span>
+            <div class="absolute top-3 left-3">
+              <span class="px-3.5 py-1.5 rounded-full bg-sunset-600 text-white text-sm font-extrabold shadow">${m.label}</span>
             </div>
           </div>
           <div class="p-5 sm:p-6 space-y-4">
-            <div>
-              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${m.theme}</h2>
-              <p class="text-xs text-slate-500 mt-0.5">총 ${stops.length}개 경유지 · 동선 순서대로 정리</p>
+            <div class="space-y-1.5">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">${m.theme}</h2>
+              <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-ocean-50 border border-ocean-200 text-sm sm:text-base font-extrabold text-ocean-900">🛏️ ${m.stay}</div>
             </div>
 
-            <div class="space-y-2">
-              ${stops.map((p, idx) => `
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2.5">
-                  <span class="w-6 h-6 rounded-full bg-ocean-700 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
-                  <div class="min-w-0 flex-1 space-y-0.5">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="text-sm font-extrabold text-slate-900">${p.name.split(' (')[0]}</span>
-                      <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold text-slate-600">${p.cat}</span>
-                      ${p.rating ? `<span class="text-[11px] font-extrabold text-amber-600">★${p.rating}</span>` : ''}
-                    </div>
-                    <div class="text-[11px] text-slate-600 font-semibold">🕒 ${p.hours || '운영시간 현지 확인'}</div>
-                    ${p.tip ? `<div class="text-[11px] text-ocean-800">• ${p.tip}</div>` : ''}
+            <div class="space-y-2.5">
+              ${majorStops.map((p, idx) => {
+                const b = catBadge(p.cat);
+                return `
+                  <div class="px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-full bg-ocean-700 text-white text-base font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <span class="text-base sm:text-lg font-extrabold text-slate-900 flex-1 leading-snug">${p.name.split(' (')[0]}</span>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold shrink-0 ${b.cls}">${b.label}</span>
                   </div>
-                </div>
-              `).join('')}
+                `;
+              }).join('')}
             </div>
 
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <button type="button" id="cnOpenPlannerBtn" class="py-2.5 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white text-xs font-extrabold shadow-sm">🗺️ 지도 확대·편집</button>
-              <button type="button" id="cnOpenGmapsBtn" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm">🧭 구글지도 경로</button>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button type="button" id="cnOpenPlannerBtn" class="py-3 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white text-sm font-extrabold shadow-sm">🗺️ 상세·식당 보기</button>
+              <button type="button" id="cnOpenGmapsBtn" class="py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold shadow-sm">🧭 구글지도 경로</button>
             </div>
           </div>
         `;
