@@ -1,0 +1,29 @@
+{
+  "config": {
+    "season": 4,
+    "title": "망고패밀리가 떴다 시즌4 · 푸꾸옥 남부",
+    "dates": "2027.02.14(일) ~ 02.20(토)",
+    "bannerImage": "assets/banner.jpg",
+    "sheetId": "12T4YmnlnpttPnC_OCmSaDmOm3tJtI2DQqOuNqePY4PY",
+    "sheetUrl": "https://docs.google.com/spreadsheets/d/12T4YmnlnpttPnC_OCmSaDmOm3tJtI2DQqOuNqePY4PY/edit"
+  },
+  "rate": 5.07,
+  "syncedAt": "2026-12-09 (초기 확정본)",
+  "dayThemes": {
+    "1": "공항 → 소나시 아라호텔 (심야 도착)",
+    "2": "소나시 → 내륙 농장 → 선셋타운",
+    "3": "선셋타운 ↔ 혼똔섬 & 키스브릿지",
+    "4": "선셋타운 → 켐비치 뉴월드 풀빌라",
+    "5": "켐비치 호캉스 ↔ 선셋타운 키스오브더씨",
+    "6": "뉴월드 → 여행자거리 → 공항 출국"
+  },
+  "budget": {
+    "supportFundKrw": 10000000,
+    "flightsKrw": 5450200,
+    "hotelsKrw": 2798422,
+    "vehiclesKrw": 74550,
+    "confirmedTotalKrw": 8323172,
+    "remainingKrw": 1676828
+  },
+  "sheetRows": []
+}
