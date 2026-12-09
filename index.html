@@ -3,73 +3,2375 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>망고패밀리가 떴다! — 3대 10인 가족여행 아카이브</title>
+  <title>망고패밀리가 떴다 시즌4 — 푸꾸옥 남부 인터랙티브 여행 지도 플래너 & 가이드북</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ocean: { 50: '#f0fdfa', 100: '#ccfbf1', 200: '#99f6e4', 600: '#0d9488', 700: '#0f766e', 800: '#115e59', 900: '#134e4a' },
+            sunset: { 50: '#fff7ed', 100: '#ffedd5', 500: '#f97316', 600: '#ea580c', 700: '#c2410c' },
+            sand: '#faf8f5'
+          },
+          fontFamily: {
+            sans: ['"Pretendard"', '"Inter"', '-apple-system', 'BlinkMacSystemFont', '"Apple SD Gothic Neo"', '"Malgun Gothic"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #faf8f5; color: #1e293b; -webkit-font-smoothing: antialiased; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tab-panel { display: none; animation: fadeIn 0.2s ease-out; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    #mapViewport { touch-action: none; user-select: none; cursor: grab; }
+    #mapViewport:active { cursor: grabbing; }
+    .map-pin { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .map-pin:hover, .map-pin.selected { transform: translate(-50%, -100%) scale(1.18); z-index: 30; }
+    @media print {
+      header, #toast, .no-print { display: none !important; }
+      .tab-panel { display: block !important; page-break-after: always; }
+    }
+  </style>
+  <script id="mangoSavedState" type="application/json"></script>
 </head>
-<body class="bg-[#faf8f5] text-slate-900 min-h-screen flex flex-col font-sans antialiased">
-  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white text-lg flex items-center justify-center shadow-sm">🥭</span>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold">망고패밀리가 떴다!</h1>
-          <p class="text-xs text-slate-500">3대 10인 대가족 해외여행 아카이브</p>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 pt-2.5 pb-2">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-sunset-500 to-amber-500 text-white text-lg font-bold shadow-sm shrink-0">🥭</span>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">망고패밀리가 떴다 시즌4 · 푸꾸옥 남부</h1>
+            <p class="text-[11px] sm:text-xs text-slate-500 truncate">27.02.14(일)~20(토) · 10인 3대 대가족 · 개조식 가이드</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="seniorModeToggleBtn" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors">👴 큰글씨</button>
+          <button type="button" id="headerShareBtn" class="px-2.5 py-1.5 rounded-xl bg-sunset-600 hover:bg-sunset-700 text-white text-xs font-bold shadow-sm transition-colors">🔗 가족 공유</button>
+          <span id="ddayBadge" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl bg-ocean-50 text-ocean-800 border border-ocean-200 text-xs font-bold">D-Day</span>
         </div>
       </div>
-      <a href="./season4/?mode=senior" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold">👴 부모님 큰글씨 바로가기</a>
+
+      <nav id="mainNav" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" aria-label="메인 메뉴">
+        <button type="button" data-tab="cards" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-ocean-700 text-white">📰 카드뉴스</button>
+        <button type="button" data-tab="planner" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">🗺️ 지도 플래너</button>
+        <button type="button" data-tab="home" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">🏠 개요·항공·환율</button>
+        <button type="button" data-tab="bookings" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">🏨 숙소·차량·예산</button>
+        <button type="button" data-tab="dining" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">🍽️ 맛집·메뉴선택</button>
+        <button type="button" data-tab="shopping" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">🛍️ 쇼핑·상비약</button>
+        <button type="button" data-tab="checklist" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">✅ 체크리스트 <span id="navCheckBadge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700">0/0</span></button>
+      </nav>
     </div>
   </header>
 
-  <main class="max-w-5xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
-    <!-- Featured Season 4 -->
-    <section class="bg-white rounded-3xl border border-slate-200 shadow-md overflow-hidden">
-      <img src="./season4/assets/banner.jpg" alt="망고패밀리가 떴다 시즌4 푸꾸옥 남부 편" class="w-full aspect-[16/9] max-h-[420px] object-cover block" />
-      <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-orange-500 text-white text-xs font-extrabold">진행 중 · SEASON 4</span>
-            <span class="text-xs font-bold text-teal-700">2027.02.14(일) ~ 02.20(토) · 5박 7일</span>
-          </div>
-          <h2 class="text-xl sm:text-2xl font-extrabold">베트남 푸꾸옥 남부 완전정복</h2>
-          <p class="text-xs sm:text-sm text-slate-600">선셋타운 · 혼똔섬 케이블카 · 뉴월드 4베드 풀빌라 · 10인 맞춤 동선</p>
+  <main id="normalMain" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-4 space-y-5">
+
+    <!-- ==================== TAB 0: 카드뉴스 첫 화면 (전체일정 · 1~6일차 스와이프) ==================== -->
+    <section id="panel-cards" class="tab-panel active space-y-4">
+      <!-- Quick Jump Chips -->
+      <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm flex items-center justify-between gap-2">
+        <div id="cardNewsChips" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+        <span id="cardNewsCounter" class="text-xs font-extrabold text-ocean-800 bg-ocean-50 border border-ocean-200 px-2.5 py-1 rounded-full shrink-0">1 / 8</span>
+      </div>
+
+      <!-- Swipeable Card News Frame -->
+      <div class="relative max-w-2xl mx-auto">
+        <div id="cardNewsViewport" class="overflow-hidden rounded-3xl shadow-lg border border-slate-200 bg-white touch-pan-y select-none">
+          <div id="cardNewsContent"></div>
         </div>
-        <div class="flex flex-wrap gap-2 shrink-0">
-          <a href="./season4/" class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-extrabold shadow-sm">🗺️ 시즌4 가이드북 열기</a>
-          <a href="./season4/?mode=senior" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold">👴 부모님 큰글씨</a>
+
+        <!-- Prev / Next Navigation Bar -->
+        <div class="flex items-center justify-between gap-3 mt-3.5">
+          <button type="button" id="cardPrevBtn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200 shadow-sm text-xs sm:text-sm font-extrabold text-slate-800 transition-colors">◀ 이전 카드</button>
+          <div id="cardNewsDots" class="flex items-center gap-1.5"></div>
+          <button type="button" id="cardNextBtn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-ocean-700 hover:bg-ocean-800 text-white shadow-sm text-xs sm:text-sm font-extrabold transition-colors">다음 카드 ▶</button>
+        </div>
+        <p class="text-center text-[11px] text-slate-400 mt-2">좌우 스와이프 · 버튼 · 키보드 화살표(← →)로 카드를 넘길 수 있습니다</p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: 인터랙티브 지도 플래너 ==================== -->
+    <section id="panel-planner" class="tab-panel space-y-4">
+      <!-- Day Tabs & Export Bar -->
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="plannerDayTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="openGmapsRouteBtn" class="px-3 py-1.5 rounded-lg bg-ocean-700 hover:bg-ocean-800 text-white text-xs font-bold transition-colors">🧭 구글지도 경로 열기</button>
+            <button type="button" id="downloadKmlBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-colors">📥 KML 저장 (내 지도)</button>
+            <a href="https://docs.google.com/spreadsheets/d/12T4YmnlnpttPnC_OCmSaDmOm3tJtI2DQqOuNqePY4PY/edit" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">📊 구글 시트</a>
+          </div>
+        </div>
+        <div id="plannerDaySummary" class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 bg-slate-50 rounded-xl px-3.5 py-2 border border-slate-100"></div>
+      </div>
+
+      <!-- Main Split: Illustrated Interactive Map + Editable Route List -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Left: Unified Illustrated Zoomable Map -->
+        <div class="lg:col-span-7 space-y-3">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="inline-flex rounded-lg bg-slate-200/80 p-0.5 shrink-0">
+                  <button type="button" id="modeIllustBtn" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-white text-ocean-800 shadow-sm">🎨 일러스트</button>
+                  <button type="button" id="modeRealBtn" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900">🗺️ 실제 지도</button>
+                </div>
+                <div class="text-xs font-bold text-slate-800 truncate" id="mapCaption">일자별 일러스트 동선 지도</div>
+              </div>
+              <div id="illustZoomControls" class="flex items-center gap-1">
+                <button type="button" id="zoomOutBtn" class="w-7 h-7 rounded-md bg-white border border-slate-300 hover:bg-slate-100 text-sm font-bold text-slate-700" aria-label="축소">−</button>
+                <span id="zoomLevelText" class="text-[11px] font-bold text-slate-600 w-10 text-center">100%</span>
+                <button type="button" id="zoomInBtn" class="w-7 h-7 rounded-md bg-white border border-slate-300 hover:bg-slate-100 text-sm font-bold text-slate-700" aria-label="확대">+</button>
+                <button type="button" id="zoomResetBtn" class="px-2 h-7 rounded-md bg-white border border-slate-300 hover:bg-slate-100 text-[11px] font-bold text-slate-700">초기화</button>
+              </div>
+            </div>
+
+            <!-- Illustrated Zoom/Pan Container: Never disappears on zoom -->
+            <div id="mapViewport" class="relative w-full aspect-[16/9] bg-[#dcefed] overflow-hidden">
+              <div id="mapStage" class="relative w-full h-full origin-top-left will-change-transform">
+                <img id="mapImage" src="" alt="푸꾸옥 일러스트 지도" class="w-full h-full object-cover pointer-events-none select-none block" draggable="false" />
+                <svg id="routeSvg" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+                <div id="pinsLayer" class="absolute inset-0"></div>
+              </div>
+            </div>
+
+            <!-- Real Geographic Map Container (Leaflet + Keyless ArcGIS World Street Map) -->
+            <div id="realMapWrap" class="hidden relative w-full h-[380px] sm:h-[420px] bg-slate-100">
+              <div id="leafletMap" class="w-full h-full z-10"></div>
+            </div>
+
+            <div class="px-4 py-2 bg-ocean-50/60 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-ocean-900">
+              <span>💡 핀 클릭 → 상세·메뉴 · 휠/드래그 확대 유지</span>
+              <span id="dayMealTotalBadge" class="font-bold text-sunset-700">선택 식비: 0동</span>
+            </div>
+          </div>
+
+          <!-- Selected Place Quick Focus Card -->
+          <div id="selectedSpotCard" class="bg-white rounded-2xl p-4 border border-ocean-200 shadow-sm hidden"></div>
+        </div>
+
+        <!-- Right: Editable Stop List & Add Place -->
+        <div class="lg:col-span-5 space-y-3">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="text-sm font-extrabold text-slate-900">📍 동선 편집 (순서 변경 · 추가 · 삭제)</h2>
+              <button type="button" id="resetDayPlanBtn" class="text-[11px] font-semibold text-slate-500 hover:text-rose-600">기본 동선 복원</button>
+            </div>
+            <div id="itineraryList" class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto"></div>
+          </div>
+
+          <!-- Add Spot Panel -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-slate-900">➕ 이 날짜에 장소 추가하기</h3>
+              <button type="button" id="toggleCustomFormBtn" class="text-[11px] font-bold text-ocean-700 hover:underline">+ 직접 입력</button>
+            </div>
+            <div id="addablePool" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- Custom Place Form -->
+            <form id="customSpotForm" class="hidden pt-2 border-t border-slate-100 space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="customName" type="text" required placeholder="장소명 (예: 스타벅스 선셋타운)" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+                <select id="customCat" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white">
+                  <option value="식당">식당</option>
+                  <option value="카페">카페</option>
+                  <option value="관광">관광</option>
+                  <option value="쇼핑">쇼핑</option>
+                  <option value="스파">스파</option>
+                  <option value="숙소">숙소</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="customHours" type="text" placeholder="이용시간 (예: 09:00~21:00)" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300" />
+                <input id="customNote" type="text" placeholder="메모 (예: 일몰 포토존)" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300" />
+              </div>
+              <button type="submit" class="w-full py-1.5 rounded-lg bg-ocean-700 hover:bg-ocean-800 text-white text-xs font-bold">현재 날짜 일정에 추가</button>
+            </form>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Past Seasons Archive -->
-    <section class="space-y-3">
-      <h3 class="text-sm font-extrabold text-slate-700">📚 지난 시즌 아카이브 & 향후 계획</h3>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-1.5">
-          <span class="text-[11px] font-extrabold text-teal-700">SEASON 1 · 2023.02</span>
-          <div class="text-base font-extrabold">베트남 푸꾸옥 (중·북부)</div>
-          <p class="text-xs text-slate-500">빈원더스 · 사파리 · 그랜드월드 · 10인 첫 대가족 여행</p>
+    <!-- ==================== TAB 2: 홈·개요·항공·환율 ==================== -->
+    <section id="panel-home" class="tab-panel space-y-5">
+      <div class="rounded-2xl overflow-hidden shadow-md bg-white border border-slate-200">
+        <div class="relative bg-[#e8f4f2]">
+          <img id="heroBannerImg" src="assets/banner.jpg" alt="망고패밀리가 떴다 시즌4 베트남 푸꾸옥 남부 편" class="w-full aspect-[16/9] max-h-[380px] object-cover block" />
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-1.5">
-          <span class="text-[11px] font-extrabold text-teal-700">SEASON 2 · 2024.02</span>
-          <div class="text-base font-extrabold">필리핀 보홀</div>
-          <p class="text-xs text-slate-500">발리카삭 호핑 · 초콜릿힐 · 안경원숭이 투어</p>
+        <div class="px-4 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-sunset-500 font-bold">SEASON 4</span>
+            <span class="font-bold">선셋타운 · 혼똔섬 · 뉴월드 풀빌라</span>
+          </div>
+          <span id="syncStatusBadge" class="text-[11px] text-emerald-300 font-semibold">● 최신 확정본 반영</span>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-1.5">
-          <span class="text-[11px] font-extrabold text-teal-700">SEASON 3 · 2026.02</span>
-          <div class="text-base font-extrabold">베트남 나트랑</div>
-          <p class="text-xs text-slate-500">빈원더스 · 포나가르 사원 · 5박 7일 가족 휴양</p>
+      </div>
+
+      <!-- 2026 Latest Key Info -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500">총 인원</div>
+          <div class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">10명 (3대 가족)</div>
+          <div class="text-[11px] text-slate-500">성인 8 + 소아 2 기준</div>
         </div>
-        <div class="bg-slate-100 rounded-2xl p-4 border border-dashed border-slate-300 space-y-1.5">
-          <span class="text-[11px] font-extrabold text-slate-500">SEASON 5 · 2028.02 (예정)</span>
-          <div class="text-base font-extrabold text-slate-600">다음 여행지 준비 중</div>
-          <p class="text-xs text-slate-500">새 폴더 `season5/`만 추가하면 자동 확장</p>
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500">2월 날씨 · 시차</div>
+          <div class="text-base sm:text-lg font-extrabold text-ocean-700 mt-0.5">건기 · -2시간</div>
+          <div class="text-[11px] text-slate-500">일출 06:24 / 일몰 18:12</div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500">최신 환율 (26.12)</div>
+          <div class="text-base sm:text-lg font-extrabold text-sunset-600 mt-0.5">100동 ≈ 5.07원</div>
+          <div class="text-[11px] text-slate-500">10만동 ≈ 5,070원</div>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500">비자 · 입국</div>
+          <div class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">45일 무비자</div>
+          <div class="text-[11px] text-rose-600 font-bold">사전입국신고(PAI) 필수</div>
+        </div>
+      </div>
+
+      <!-- PAI Alert (개조식 고시인성) -->
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs sm:text-sm font-extrabold text-amber-950">📢 입국 필수 체크 (2026.06 신설 PAI)</span>
+          <a href="https://prearrival.immigration.gov.vn" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold">PAI 포털 열기 ↗</a>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-xs font-semibold text-amber-950">
+          <span class="px-2.5 py-1 rounded-lg bg-white border border-amber-200">✓ 45일 무비자 (~28.03.14)</span>
+          <span class="px-2.5 py-1 rounded-lg bg-white border border-amber-200">✓ 여권 잔여 6개월↑</span>
+          <span class="px-2.5 py-1 rounded-lg bg-white border border-amber-200">✓ 출발 72h 전 작성 → QR 캡처</span>
+        </div>
+      </div>
+
+      <!-- Confirmed Flight Cards (Updated with exact screenshots!) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-extrabold text-slate-900">✈️ 부산팀 (6명 · 이스타항공)</h3>
+            <span class="px-2.5 py-0.5 rounded-full bg-ocean-50 text-ocean-700 text-xs font-bold">확정 3,468,200원</span>
+          </div>
+          <p class="text-xs text-slate-600">아버지(50년생)·어머니(54년생) + 정준·아내(80년생)·아들(중3)·딸(중2)</p>
+          <div class="bg-slate-50 rounded-xl p-3 space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="font-bold text-ocean-700">출국 ZE981</span>
+              <span>2/14(일) 19:35 김해 → 23:30 푸꾸옥 (5h 55m)</span>
+            </div>
+            <div class="flex justify-between border-t border-slate-200 pt-2">
+              <span class="font-bold text-sunset-600">귀국 ZE982</span>
+              <span>2/20(토) 00:30 푸꾸옥 → 07:50 김해 (5h 20m)</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-slate-500">하나투어 <strong>HA2636185310</strong> · 항공사(ZE) <strong>HDBNPH</strong></span>
+            <button type="button" data-copy="HDBNPH" data-label="이스타 항공사 예약번호" class="home-copy-btn px-2.5 py-1 rounded-md bg-slate-900 text-white text-[11px] font-bold">복사</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-extrabold text-slate-900">✈️ 서울팀 (4명 · 제주항공)</h3>
+            <span class="px-2.5 py-0.5 rounded-full bg-sunset-50 text-sunset-700 text-xs font-bold">확정 1,982,000원</span>
+          </div>
+          <p class="text-xs text-slate-600">여동생(83년생)·매제(81년생)·아들(초3, 9세)·딸(초1, 8세) · <strong>무료 위탁 15kg</strong></p>
+          <div class="bg-slate-50 rounded-xl p-3 space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="font-bold text-ocean-700">출국 7C2315</span>
+              <span>2/14(일) 18:00 인천 T1 → 22:15 푸꾸옥 (6h 15m)</span>
+            </div>
+            <div class="flex justify-between border-t border-slate-200 pt-2">
+              <span class="font-bold text-sunset-600">귀국 7C2316</span>
+              <span>2/19(금) 23:15 푸꾸옥 → 2/20(토) 06:35 인천 T1</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500">※ 일반석 · 무료 위탁수하물 15kg 포함 · 2/19 21:00 공항 출발</p>
+        </div>
+      </div>
+
+      <!-- Currency Converter -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">💱 실시간 베트남 동(VND) ↔ 원화(KRW) 계산기</h3>
+            <p class="text-xs text-slate-500">환율을 수정하면 쇼핑 리스트와 식당 메뉴 예상 식비도 즉시 바뀝니다.</p>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
+            <label for="rateInput" class="text-slate-600 font-medium">100동 =</label>
+            <input id="rateInput" type="number" step="0.01" value="5.07" class="w-16 text-right font-bold text-ocean-700 bg-white border border-slate-300 rounded px-1.5 py-0.5" />
+            <span class="text-slate-600">원</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="vndInput" class="block text-xs font-semibold text-slate-600 mb-1">베트남 동 (VND)</label>
+            <input id="vndInput" type="number" value="100000" step="10000" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-base font-bold text-slate-900" />
+          </div>
+          <div>
+            <label for="krwInput" class="block text-xs font-semibold text-slate-600 mb-1">한국 원화 (KRW)</label>
+            <input id="krwInput" type="number" value="5070" step="100" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-base font-bold text-sunset-600" />
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mt-3">
+          <button type="button" data-vnd="20000" class="quick-vnd px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-ocean-100 text-xs font-medium">2만동 (팁)</button>
+          <button type="button" data-vnd="50000" class="quick-vnd px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-ocean-100 text-xs font-medium">5만동</button>
+          <button type="button" data-vnd="100000" class="quick-vnd px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-ocean-100 text-xs font-medium">10만동</button>
+          <button type="button" data-vnd="150000" class="quick-vnd px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-ocean-100 text-xs font-medium">15만동 (반쎄오)</button>
+          <button type="button" data-vnd="500000" class="quick-vnd px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-ocean-100 text-xs font-medium">50만동</button>
+          <button type="button" data-vnd="1000000" class="quick-vnd px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-ocean-100 text-xs font-medium">100만동</button>
+        </div>
+      </div>
+
+      <!-- Show Hours Banner -->
+      <div class="bg-gradient-to-br from-ocean-900 to-slate-900 text-white rounded-2xl p-5 shadow-md space-y-3">
+        <h3 class="text-base font-bold">🎆 2026 최신 선셋타운 쇼 & 혼똔섬 운영시간</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="font-bold text-amber-300">어웨이큰 씨</div>
+            <div class="mt-1">매일 17:45 ~ 18:00</div>
+            <div class="text-slate-300 mt-0.5">키스브릿지 앞 제트스키·플라이보드</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="font-bold text-amber-300">심포니 오브 더 씨</div>
+            <div class="mt-1">매일 19:30 ~ 20:05</div>
+            <div class="text-slate-300 mt-0.5">정가 70만동 / 루남·해변 무료 관람</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="font-bold text-amber-300">키스 오브 더 씨</div>
+            <div class="mt-1">21:00 ~ 21:30 (화요일 휴무)</div>
+            <div class="text-slate-300 mt-0.5">불꽃놀이는 화요일도 진행!</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="font-bold text-amber-300">혼똔섬 케이블카</div>
+            <div class="mt-1">09:30~11:30 / 13:30~17:00</div>
+            <div class="text-slate-300 mt-0.5">워터파크 09:45~16:45 (16시 퇴장)</div>
+          </div>
         </div>
       </div>
     </section>
+
+    <!-- ==================== TAB 3: 숙소·차량·예산 ==================== -->
+    <section id="panel-bookings" class="tab-panel space-y-5">
+      <div class="relative rounded-2xl overflow-hidden shadow-sm bg-slate-900">
+        <img src="assets/resort_khem.jpg" alt="푸꾸옥 켐비치 풀빌라" class="w-full h-44 sm:h-52 object-cover opacity-90" />
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-900/40 to-transparent flex flex-col justify-end p-5 text-white">
+          <span class="text-xs font-semibold text-amber-300">확정 예약 통합 관리</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold">항공 · 숙소 3곳 · 차량 2건 · 1,000만 원 예산</h2>
+          <p class="text-xs text-slate-200 mt-0.5">항공권 실결제 반영으로 기존 예상 대비 409,800원을 절감했습니다!</p>
+        </div>
+      </div>
+
+      <!-- Updated Budget Dashboard -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="text-xs font-semibold text-ocean-700">아버지 여행자금 지원 10,000,000원 기준</span>
+            <h3 class="text-lg font-bold text-slate-900">확정 지출 <span class="text-sunset-600">8,323,172원</span> <span class="text-sm font-normal text-slate-500">(83.2%)</span></h3>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-slate-500">지원금 잔여 (현지 경비 활용)</div>
+            <div class="text-lg font-extrabold text-ocean-700">1,676,828원</div>
+          </div>
+        </div>
+        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden flex">
+          <div class="bg-ocean-600 h-full" style="width: 54.5%" title="항공 5,450,200원"></div>
+          <div class="bg-sunset-500 h-full" style="width: 28.0%" title="숙소 2,798,422원"></div>
+          <div class="bg-amber-400 h-full" style="width: 0.7%" title="차량 74,550원"></div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-ocean-600"></span><span>항공 <strong>5,450,200원</strong></span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sunset-500"></span><span>숙소 <strong>2,798,422원</strong></span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span>차량 <strong>74,550원</strong></span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span><span>잔여 <strong>1,676,828원</strong></span></div>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-base font-bold text-slate-900 px-1">🏨 확정 숙소 (총 5박)</h3>
+        <div id="accomContainer" class="grid grid-cols-1 gap-4"></div>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-base font-bold text-slate-900 px-1">🚐 확정 차량 & 투어</h3>
+        <div id="vehicleContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 맛집·메뉴선택 ==================== -->
+    <section id="panel-dining" class="tab-panel space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">🍽️ 구글 별점 4.1~4.9 맛집·카페 & 메뉴 사전 선택</h2>
+          <p class="text-xs text-slate-500">식당별 대표 메뉴를 클릭해 수량을 정하면 가족 예상 식비가 자동 합산되고 공유 링크에도 저장됩니다.</p>
+        </div>
+        <div id="diningGrandTotal" class="px-3.5 py-2 rounded-xl bg-sunset-50 border border-sunset-200 text-xs font-extrabold text-sunset-700">
+          전체 선택 메뉴: 0개 · 0원
+        </div>
+      </div>
+
+      <div id="diningRegionFilters" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+      <div id="diningContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 5: 쇼핑·상비약 ==================== -->
+    <section id="panel-shopping" class="tab-panel space-y-5">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">🛍️ 킹콩마트 & 현지 추천 쇼핑 리스트</h2>
+            <p class="text-xs text-slate-500">시즌1 가이드북 인기 품목 · 현재 환율(100동=5.07원) 자동 환산</p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-lg bg-ocean-50 text-ocean-700 font-semibold">과자·라면은 소량 맛본 후 재구매 추천</span>
+        </div>
+        <div id="shoppingGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">💊 베트남 현지 약국(안캉약국 등) 상비약 사전</h2>
+            <p class="text-xs text-slate-500">증상 검색 후 약국에 약 이름을 보여주세요. (복용 전 약사 확인 필수)</p>
+          </div>
+          <input id="medSearch" type="text" placeholder="증상 또는 약 이름 검색 (예: 설사, 해열)" class="w-full sm:w-64 px-3 py-2 text-xs rounded-xl border border-slate-300" />
+        </div>
+        <div id="medTable" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+        <h2 class="text-lg font-bold text-slate-900">🆘 비상 연락처 & 예약 파트너</h2>
+        <div id="contactsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: 체크리스트 ==================== -->
+    <section id="panel-checklist" class="tab-panel space-y-4">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">✅ 출발 전 필수 체크리스트</h2>
+            <p class="text-xs text-slate-500">체크 상태는 자동 저장되며 가족 공유 링크에도 함께 담깁니다.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="checkProgressText" class="text-sm font-bold text-ocean-700">0 / 0 완료 (0%)</span>
+            <button type="button" id="resetChecklistBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-xs font-semibold text-slate-600">초기화</button>
+          </div>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div id="checkProgressBar" class="h-full bg-gradient-to-r from-ocean-600 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+      <div id="checklistContainer" class="space-y-4"></div>
+    </section>
+
   </main>
 
-  <footer class="max-w-5xl w-full mx-auto px-4 py-5 text-center text-xs text-slate-400">
-    망고패밀리가 떴다! 공식 가족 아카이브 · GitHub Pages
+  <!-- ==================== MODERN LARGE-TEXT SENIOR VIEW (부모님용 큰글씨 모드) ==================== -->
+  <section id="seniorView" class="hidden flex-1 max-w-2xl w-full mx-auto px-4 py-5 space-y-5">
+    <!-- Modern Welcome Card -->
+    <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-ocean-900 to-ocean-800 text-white p-6 shadow-lg space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="px-3 py-1 rounded-full bg-white/15 text-sm font-bold">🥭 망고패밀리 시즌4</span>
+        <span class="text-sm font-bold text-amber-300">2월 14일(일) ~ 20일(토)</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">부모님용 큰글씨 안내서</h2>
+      <p class="text-base text-slate-200">꼭 필요한 일정·비행기·숙소·연락처만 크게 모았습니다.</p>
+    </div>
+
+    <!-- 4 Large Modern Pill Tabs -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <button type="button" data-stab="days" class="senior-tab-btn py-3.5 px-3 rounded-2xl text-base font-extrabold shadow-sm transition-all bg-ocean-700 text-white">📅 오늘 일정</button>
+      <button type="button" data-stab="flight" class="senior-tab-btn py-3.5 px-3 rounded-2xl text-base font-extrabold shadow-sm transition-all bg-white text-slate-800 border border-slate-200">✈️ 항공·숙소</button>
+      <button type="button" data-stab="food" class="senior-tab-btn py-3.5 px-3 rounded-2xl text-base font-extrabold shadow-sm transition-all bg-white text-slate-800 border border-slate-200">🍽️ 식사·환율</button>
+      <button type="button" data-stab="help" class="senior-tab-btn py-3.5 px-3 rounded-2xl text-base font-extrabold shadow-sm transition-all bg-white text-slate-800 border border-slate-200">📞 연락처·팁</button>
+    </div>
+
+    <!-- Senior Tab Content Container -->
+    <div id="seniorContent" class="space-y-4"></div>
+  </section>
+
+  <footer class="max-w-6xl w-full mx-auto px-4 py-6 text-center text-xs text-slate-400">
+    망고패밀리가 떴다 시즌4 (2027.02.14~02.20) · 2026년 12월 구글 지도 별점·리뷰·확정 예약 반영
   </footer>
+
+  <!-- Family Share Modal -->
+  <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-ocean-800 text-white flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-extrabold">🔗 가족 단톡방 공유하기</h3>
+        <button type="button" id="closeShareModalBtn" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-sm" aria-label="닫기">✕</button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div id="hostedLinkBox" class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+          <div class="text-xs font-extrabold text-emerald-950">🌐 가족용 고정 웹 링크 복사 (GitHub Pages)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" id="copyWebUrlBtn" class="py-2 px-3 rounded-lg bg-ocean-700 hover:bg-ocean-800 text-white text-xs font-bold">🔗 일반용 링크 복사</button>
+            <button type="button" id="copySeniorUrlBtn" class="py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">👴 부모님 큰글씨 링크 복사</button>
+          </div>
+          <p id="hostedUrlHint" class="text-[11px] text-emerald-900">GitHub Pages 배포 후 위 버튼으로 가족 단톡방·부모님께 바로 링크를 보낼 수 있습니다.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-ocean-50 border border-ocean-200 space-y-2">
+          <div class="text-xs font-extrabold text-ocean-900">1. 오프라인 백업용 가이드북 파일(.html) 저장</div>
+          <p class="text-[11px] text-ocean-800 leading-relaxed">지금 편집한 동선·순서·선택 메뉴가 모두 담긴 파일로 저장됩니다. 카톡방에 파일을 올리면 가족 모두 스마트폰에서 바로 열어볼 수 있습니다.</p>
+          <label class="flex items-center gap-2 text-xs font-bold text-ocean-900 bg-white px-3 py-2 rounded-lg border border-ocean-200 cursor-pointer">
+            <input type="checkbox" id="exportSeniorDefaultChk" class="w-4 h-4 accent-teal-700 rounded" />
+            <span>👴 부모님 폰용 (열면 바로 <strong>큰글씨 모드</strong>로 시작)</span>
+          </label>
+          <button type="button" id="downloadUpdatedHtmlBtn" class="w-full py-2 rounded-lg bg-ocean-700 hover:bg-ocean-800 text-white text-xs font-bold shadow-sm transition-colors">📱 최신 가이드북 파일(.html) 다운로드</button>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-amber-950">2. 카톡방용 최신 일정·메뉴 요약 텍스트</div>
+            <button type="button" id="copyKakaoTextBtn" class="px-3 py-1 rounded-lg bg-sunset-600 hover:bg-sunset-700 text-white text-[11px] font-bold">💬 카톡 텍스트 복사</button>
+          </div>
+          <textarea id="kakaoPreviewText" readonly rows="7" class="w-full p-2.5 text-[11px] leading-relaxed bg-white border border-amber-200 rounded-lg text-slate-700 font-mono focus:outline-none"></textarea>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="text-xs font-extrabold text-slate-900">3. 실시간 공동 수정용 구글 시트 링크</div>
+          <div class="flex gap-2">
+            <button type="button" id="copySheetLinkBtn" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">📊 구글 시트 링크 복사</button>
+            <a href="https://docs.google.com/spreadsheets/d/12T4YmnlnpttPnC_OCmSaDmOm3tJtI2DQqOuNqePY4PY/edit" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold">열기</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    // ===== 1. UNIFIED ILLUSTRATED MAP IMAGES (Embedded via build step) =====
+    const DAY_MAPS = {
+      1: { img: "assets/map_day1.jpg", label: "Day 1 · 2/14(일)", theme: "공항 → 소나시 아라호텔 (심야 도착)", stay: "소나시 아라 호텔 (1박)" },
+      2: { img: "assets/map_day2.jpg", label: "Day 2 · 2/15(월)", theme: "소나시 → 내륙 농장 → 선셋타운", stay: "루나 솔 선셋 아파트 (1/2박)" },
+      3: { img: "assets/map_day3.jpg", label: "Day 3 · 2/16(화)", theme: "선셋타운 ↔ 혼똔섬 & 키스브릿지", stay: "루나 솔 선셋 아파트 (2/2박)" },
+      4: { img: "assets/map_day4.jpg", label: "Day 4 · 2/17(수)", theme: "선셋타운 → 켐비치 뉴월드 풀빌라", stay: "뉴월드 리조트 (1/2박)" },
+      5: { img: "assets/map_day5.jpg", label: "Day 5 · 2/18(목)", theme: "켐비치 호캉스 ↔ 선셋타운 키스오브더씨", stay: "뉴월드 리조트 (2/2박)" },
+      6: { img: "assets/map_day6.jpg", label: "Day 6 · 2/19(금)", theme: "뉴월드 → 여행자거리 → 공항 출국", stay: "기내 숙박 (2/20 아침 귀국)" }
+    };
+
+    // ===== 2. GROUNDED PLACES CATALOG (Real Google Maps 4.1~4.9★ ratings, reviews, hours, cons, menus, lat/lng) =====
+    const PLACES_DB = {
+      "pqc_airport": {
+        id: "pqc_airport", name: "푸꾸옥 국제공항 (PQC)", cat: "교통", region: "중부",
+        rating: 4.1, reviews: 6200, hours: "24시간 운영",
+        lat: 10.1698, lng: 103.9931,
+        familyFit: "심야 도착 시 부모님·아이들 패스트트랙 신청 강력 권장",
+        cons: "무료 와이파이가 불안정하거나 없어 유심/eSIM 사전 준비 필수, 심야 입국심사 대기 발생 가능.",
+        tip: "2026년 6월 도입된 온라인 사전 입국신고(PAI) QR을 미리 캡쳐해 두세요.",
+        mapPos: { 1: [36, 24], 6: [63, 27] }
+      },
+      "ara_hotel": {
+        id: "ara_hotel", name: "소나시 아라 호텔 & 스파", cat: "숙소", region: "소나시",
+        rating: 4.3, reviews: 310, hours: "체크인 14:00 / 체크아웃 12:00",
+        lat: 10.1301, lng: 103.9815,
+        familyFit: "트윈 5실 확보(2인 1실), 0.5박 심야 숙면용으로 가성비 우수",
+        cons: "룸온리(조식 불포함)이며 고급 리조트 대비 시설은 심플한 편.",
+        tip: "트립온 예약번호 2F89D5204E · 심야 체크인 통보 완료(전원 여권 지참).",
+        mapPos: { 1: [56, 70], 2: [35, 19] }
+      },
+      "okei_bistro": {
+        id: "okei_bistro", name: "오케이 비스트로 (Okei Bistro)", cat: "식당", region: "소나시",
+        rating: 4.6, reviews: 1263, hours: "매일 07:00~23:00",
+        lat: 10.1304, lng: 103.9821,
+        familyFit: "아침 7시 오픈! 부모님 쌀국수·아이들 볶음밥 모두 호불호 적음",
+        cons: "로컬 스타일 개방형 매장이라 실내 에어컨이 없어 한낮에는 다소 더울 수 있음.",
+        tip: "2/15(월) 아침 식사로 최적. 카드 결제 가능, 직원 친절도 높음.",
+        mapPos: { 1: [62, 75], 2: [41, 26] },
+        menus: [
+          { id: "m_ok1", name: "소고기 쌀국수 (Pho Bo)", vnd: 95000 },
+          { id: "m_ok2", name: "분콰이 오케이 (Bun Quay)", vnd: 100000 },
+          { id: "m_ok3", name: "해산물 볶음밥", vnd: 120000 },
+          { id: "m_ok4", name: "모닝글로리 마늘볶음", vnd: 75000 },
+          { id: "m_ok5", name: "짜조 (스프링롤)", vnd: 95000 },
+          { id: "m_ok6", name: "생망고 스무디", vnd: 55000 }
+        ]
+      },
+      "noble_spa": {
+        id: "noble_spa", name: "더 노블 이발소 & 스파", cat: "스파", region: "소나시",
+        rating: 4.8, reviews: 420, hours: "매일 08:00~22:00",
+        lat: 10.1297, lng: 103.9818,
+        familyFit: "70대 부모님 두피·귀청소·마사지 만족도 최상, 당일 무료 짐 보관",
+        cons: "8세 미만 아동은 안전상 귀 청소가 제외되며, 예약 시간 15분 전 도착 필수.",
+        tip: "소나시 야시장 위치. 60분 베이직 / 90분 VIP(690,000 VND) 코스. 한국어 상담 가능.",
+        mapPos: { 2: [47, 39] }
+      },
+      "nahang_sen": {
+        id: "nahang_sen", name: "나항센 (Nha Hang Sen)", cat: "식당", region: "소나시",
+        rating: 4.5, reviews: 580, hours: "매일 10:00~22:00",
+        lat: 10.1299, lng: 103.9825,
+        familyFit: "시즌1 부모님 만족도 1위! 시원한 에어컨·넓은 단체석 완비",
+        cons: "점심·저녁 피크타임 10인 단체는 대기할 수 있어 사전 예약 또는 이른 방문 권장.",
+        tip: "10인 1인 1메뉴+음료 기준 약 160만동(약 8.1만 원).",
+        mapPos: { 2: [44, 33] },
+        menus: [
+          { id: "m_ns1", name: "해산물 볶음밥", vnd: 130000 },
+          { id: "m_ns2", name: "소고기 쌀국수", vnd: 95000 },
+          { id: "m_ns3", name: "분짜 하노이", vnd: 125000 },
+          { id: "m_ns4", name: "마늘 새우 볶음", vnd: 190000 },
+          { id: "m_ns5", name: "모닝글로리 볶음", vnd: 75000 },
+          { id: "m_ns6", name: "사이공 맥주 / 생과일주스", vnd: 45000 }
+        ]
+      },
+      "ricordo": {
+        id: "ricordo", name: "리꼬르도 (Ricordo)", cat: "식당", region: "소나시",
+        rating: 4.6, reviews: 3176, hours: "매일 11:00~21:30",
+        lat: 10.1295, lng: 103.9808,
+        familyFit: "에어컨 쾌적! 향신료 못 먹는 아이들(피자·파스타·망고빙수) 강력 추천",
+        cons: "로컬 식당 대비 가격대가 다소 높은 편(1인 15~25만동).",
+        tip: "나항센 만석 시 완벽한 플랜B! 생망고빙수가 특히 유명합니다.",
+        mapPos: { 2: [39, 31] },
+        menus: [
+          { id: "m_rc1", name: "생망고 빙수", vnd: 185000 },
+          { id: "m_rc2", name: "화덕 마르게리타 피자", vnd: 220000 },
+          { id: "m_rc3", name: "해산물 크림 파스타", vnd: 230000 },
+          { id: "m_rc4", name: "오빠 치킨 / 감자튀김", vnd: 195000 },
+          { id: "m_rc5", name: "코코넛 커피", vnd: 75000 }
+        ]
+      },
+      "agarwood_village": {
+        id: "agarwood_village", name: "침향마을 (Đảo Yến · 수오이론)", cat: "관광", region: "남부",
+        rating: 4.7, reviews: 505, hours: "매일 08:00~18:30",
+        lat: 10.0915, lng: 104.0110,
+        mapUrl: "https://maps.app.goo.gl/7qr9NKPdLjEwKL4LA",
+        familyFit: "소나시→선셋타운 이동 길목(수오이론)! 70대 부모님 침향차·향 체험 만족도 높음",
+        cons: "침향 팔찌·오일 등 기념품 판매 코스가 포함되어 있어 구매 의사가 없으면 가볍게 둘러보기 권장.",
+        tip: "Số 59 ấp Suối Lớn 위치. 소나시에서 남부로 내려가는 직선 동선에 딱 맞습니다.",
+        mapPos: { 2: [64, 55] }
+      },
+      "bee_farm": {
+        id: "bee_farm", name: "벌꿀농장 (Mật Ong Rừng · 수오이론)", cat: "관광", region: "남부",
+        rating: 4.4, reviews: 100, hours: "매일 08:00~17:00",
+        lat: 10.0885, lng: 104.0135,
+        mapUrl: "https://maps.app.goo.gl/42zpbmBhhpN3uxRq6",
+        familyFit: "침향마을 바로 인근(수오이론)! 아이들 꿀벌 체험·천연 야생꿀 무료 시식 가능",
+        cons: "소규모 농장이라 시설은 소박하며, 비·강풍 시 또는 4세 미만·벌 알레르기는 체험 제한.",
+        tip: "Tổ 7 ấp Suối Lớn 위치! 침향마을과 차로 5분 거리라 4시간 남부 렌트 동선에 완벽합니다.",
+        mapPos: { 2: [61, 31] }
+      },
+      "lunasol": {
+        id: "lunasol", name: "루나 솔 선셋 아파트먼트", cat: "숙소", region: "선셋타운",
+        rating: 4.6, reviews: 420, hours: "체크인 14:00 / 체크아웃 12:00 (1PM 혜택)",
+        lat: 10.0298, lng: 104.0068,
+        familyFit: "2베드룸 오션뷰 2실! 발코니·루프탑에서 부모님과 편하게 불꽃놀이 관람",
+        cons: "조식 미포함(룸온리)이며 선셋타운 언덕 지형이라 이동 시 버기/그랩 활용 권장.",
+        tip: "아고다 예약번호 1774463478 · 2/15~17 2박 확정.",
+        mapPos: { 2: [30, 67], 3: [18, 22], 4: [22, 48] }
+      },
+      "thuan_kieu": {
+        id: "thuan_kieu", name: "투안 끼에우 2 (해산물 & 그릴)", cat: "식당", region: "선셋타운",
+        rating: 4.5, reviews: 490, hours: "매일 10:00~22:00",
+        lat: 10.0272, lng: 104.0108,
+        familyFit: "현지인 인기 가성비 해산물 식당, 부모님 좋아하시는 조개구이·볶음류 풍부",
+        cons: "선셋타운 중심에서 그랩 5분 거리이며 로컬 분위기라 화려한 뷰는 없음.",
+        tip: "맛조개 모닝글로리 볶음과 구이류 추천. 2/15 심포니쇼 전 저녁 식사로 적합.",
+        mapPos: { 2: [44, 66] },
+        menus: [
+          { id: "m_tk1", name: "맛조개 모닝글로리 볶음", vnd: 150000 },
+          { id: "m_tk2", name: "가리비 파기름 구이", vnd: 160000 },
+          { id: "m_tk3", name: "해산물 볶음밥", vnd: 140000 },
+          { id: "m_tk4", name: "통오징어 그릴 구이", vnd: 220000 }
+        ]
+      },
+      "goc_viet": {
+        id: "goc_viet", name: "GÓC VIỆT (선셋타운 베트남식)", cat: "식당", region: "선셋타운",
+        rating: 4.7, reviews: 788, hours: "매일 06:30~22:00",
+        lat: 10.0291, lng: 104.0079,
+        familyFit: "케이블카역 도보 5분, 깔끔한 실내·친절한 응대로 3대 가족 식사에 안성맞춤",
+        cons: "로컬 야시장 대비 가격은 약간 높은 편(1인 20만동 내외).",
+        tip: "꽃게 볶음밥(Cơm Chiên Ghẹ), 소고기 요리, 에그커피가 인기 메뉴!",
+        mapPos: { 2: [38, 70], 3: [26, 24] },
+        menus: [
+          { id: "m_gv1", name: "꽃게 볶음밥 (Com Chien Ghe)", vnd: 185000 },
+          { id: "m_gv2", name: "파파야 샐러드", vnd: 120000 },
+          { id: "m_gv3", name: "베트남 소고기 볶음", vnd: 210000 },
+          { id: "m_gv4", name: "에그 커피 (Ca Phe Trung)", vnd: 75000 }
+        ]
+      },
+      "runam": {
+        id: "runam", name: "카페 루남 (RuNam) · 심포니쇼 명당", cat: "카페", region: "선셋타운",
+        rating: 4.1, reviews: 1698, hours: "매일 07:00~22:00",
+        lat: 10.0289, lng: 104.0056,
+        familyFit: "시원한 2층 에어컨 실내 + 루프탑/데크에서 심포니쇼(19:30)·불꽃놀이 직관!",
+        cons: "최근 리뷰 기준 한국 물가 수준으로 가격대가 높고, 혼잡 시 일부 직원 응대 편차 있음.",
+        tip: "식사보다 커피·디저트 타임 + 심포니오브더씨 무료 관람 명당으로 활용하면 가성비 최고!",
+        mapPos: { 2: [35, 75], 3: [31, 26], 5: [24, 48] },
+        menus: [
+          { id: "m_rn1", name: "루남 에그 커피", vnd: 125000 },
+          { id: "m_rn2", name: "아이스 밀크폼 커피", vnd: 115000 },
+          { id: "m_rn3", name: "과일 아이스크림 & 푸딩", vnd: 165000 },
+          { id: "m_rn4", name: "생과일 주스", vnd: 110000 }
+        ]
+      },
+      "hon_thom": {
+        id: "hon_thom", name: "썬월드 혼똔섬 (케이블카·아쿠아토피아)", cat: "관광", region: "혼똔섬",
+        rating: 4.5, reviews: 19738, hours: "케이블카 09:30~11:30 / 13:30~17:00",
+        lat: 9.9525, lng: 104.0175,
+        familyFit: "세계 최장 해상 케이블카는 부모님 감동! 워터파크 유수풀·슬라이드는 아이들 천국",
+        cons: "11:30~13:30 케이블카 운행 휴식 주의, 16:30 이후 귀환 대기줄 길고 바닥이 뜨거워 아쿠아슈즈 필수.",
+        tip: "09:00 안터이역 도착 → 16:00 퇴장 권장. 중식은 썬번 햄버거 또는 망고 뷔페(11:00~14:30).",
+        mapPos: { 3: [76, 68] },
+        menus: [
+          { id: "m_ht1", name: "썬번 버거 세트", vnd: 165000 },
+          { id: "m_ht2", name: "망고 레스토랑 뷔페 (성인)", vnd: 350000 },
+          { id: "m_ht3", name: "망고 레스토랑 뷔페 (소인)", vnd: 250000 }
+        ]
+      },
+      "kiss_bridge": {
+        id: "kiss_bridge", name: "키스 브릿지 & Vui Fest 야시장", cat: "관광", region: "선셋타운",
+        rating: 4.6, reviews: 2593, hours: "07:00~19:00 / 20:30~20:40 / 21:45~23:00",
+        lat: 10.0282, lng: 104.0038,
+        familyFit: "평탄한 보행로라 70대 부모님도 산책하기 좋고, 가족 인생샷 명소",
+        cons: "17:30 전후 쇼 준비로 일부 구간 입장이 제한될 수 있고, 야시장 일부 노점은 가격대 있음.",
+        tip: "혼똔섬 티켓에 입장권 포함! 화요일도 21시 불꽃놀이는 정상 진행됩니다.",
+        mapPos: { 3: [26, 36], 4: [24, 62], 5: [20, 62] }
+      },
+      "new_world": {
+        id: "new_world", name: "푸꾸옥 뉴월드 리조트 (4베드 풀빌라)", cat: "숙소", region: "켐비치",
+        rating: 4.7, reviews: 6500, hours: "체크인 15:00 / 체크아웃 12:00",
+        lat: 10.0315, lng: 104.0278,
+        familyFit: "3대 10인이 한 공간에 머무는 프라이빗 풀빌라! 버기 이동·무료 조식·워터파크 완비",
+        cons: "리조트 내부 식음료·룸서비스 가격이 높은 편이라 정문 앞 켐비치 식당 활용 추천.",
+        tip: "확정코드 1066905 · 조식(The Bay Kitchen 07:00~10:00) · 체크인 전/후 공용수영장·샤워실 무료!",
+        mapPos: { 4: [65, 38], 5: [64, 31], 6: [62, 74] }
+      },
+      "com_tho": {
+        id: "com_tho", name: "껌또따이깜 (Com Tho Tay Cam)", cat: "식당", region: "켐비치",
+        rating: 4.7, reviews: 626, hours: "매일 11:00~22:00",
+        lat: 10.0302, lng: 104.0256,
+        familyFit: "뉴월드 정문 바로 앞 도보 3분! 뚝배기 덮밥·볶음밥이 한국인 입맛에 딱 맞음",
+        cons: "실내 에어컨이 없어 낮엔 덥고(저녁 야외석 추천), 최근 리뷰에서 생굴 등 날해산물은 주의 언급.",
+        tip: "2/17(수) 저녁 강력 추천! 익힌 고기·뚝배기밥·BBQ 메뉴 위주로 주문하세요.",
+        mapPos: { 4: [62, 52], 5: [64, 52] },
+        menus: [
+          { id: "m_ct1", name: "돈가스 뚝배기 볶음밥 (Clay Pot)", vnd: 145000 },
+          { id: "m_ct2", name: "치킨 볶음밥 (인기 1위)", vnd: 135000 },
+          { id: "m_ct3", name: "돼지고기 BBQ 플래터", vnd: 240000 },
+          { id: "m_ct4", name: "모닝글로리 마늘볶음", vnd: 80000 },
+          { id: "m_ct5", name: "베트남 맥주 / 콜라", vnd: 35000 }
+        ]
+      },
+      "saigon_house": {
+        id: "saigon_house", name: "사이공하우스 (Sai Gon House)", cat: "식당", region: "켐비치",
+        rating: 4.9, reviews: 81, hours: "매일 12:00~23:00",
+        lat: 10.0298, lng: 104.0251,
+        familyFit: "원형 테이블에서 10인이 딤섬·볶음밥·뚝배기 요리를 함께 나눠 먹기 최고!",
+        cons: "최근 한국인 리뷰 기준 일부 요리가 짭짤할 수 있어 주문 시 '덜 짜게(Less salty)' 요청 권장.",
+        tip: "2/18(목) 켐비치 점심 추천! 새우 하가우·차슈 덮밥·해산물 볶음면 인기.",
+        mapPos: { 4: [66, 60], 5: [65, 58] },
+        menus: [
+          { id: "m_sg1", name: "새우 하가우 딤섬", vnd: 98000 },
+          { id: "m_sg2", name: "새우 창펀 딤섬", vnd: 120000 },
+          { id: "m_sg3", name: "구운 닭 사이공 볶음밥", vnd: 145000 },
+          { id: "m_sg4", name: "해산물 볶음 쌀국수", vnd: 195000 },
+          { id: "m_sg5", name: "뚝배기 가지 돼지고기 요리", vnd: 155000 },
+          { id: "m_sg6", name: "커스터드 번 (아이 추천)", vnd: 65000 }
+        ]
+      },
+      "times_corner": {
+        id: "times_corner", name: "타임즈코너 뷔페 (Times Corner)", cat: "식당", region: "선셋타운",
+        rating: 4.8, reviews: 917, hours: "매일 06:30~21:00",
+        lat: 10.0295, lng: 104.0061,
+        familyFit: "3대 10인 입맛을 한 번에 만족시키는 BBQ·씨푸드 뷔페 + 일몰 뷰!",
+        cons: "디저트 구성이 다소 약하다는 평이 있고, 20시 이후에는 인기 구이 메뉴가 소진될 수 있음.",
+        tip: "2/18(목) 18:30 입장 추천! 식사 후 도보로 키스오브더씨(21:00) 관람.",
+        mapPos: { 5: [28, 43] },
+        menus: [
+          { id: "m_tc1", name: "BBQ & 씨푸드 디너 뷔페 (성인)", vnd: 450000 },
+          { id: "m_tc2", name: "BBQ & 씨푸드 디너 뷔페 (소인)", vnd: 250000 }
+        ]
+      },
+      "kiss_show": {
+        id: "kiss_show", name: "키스 오브 더 씨 쇼 (21:00)", cat: "쇼", region: "선셋타운",
+        rating: 4.5, reviews: 3206, hours: "21:00~21:30 (화요일 공연 휴무)",
+        lat: 10.0276, lng: 104.0045,
+        familyFit: "좌석에 앉아 편안히 관람하는 물·불·레이저·불꽃놀이 대형 쇼(전 연령 감동!)",
+        cons: "야외 관람석이라 앞줄은 물보라가 튈 수 있고, 종료 후 퇴장 인파로 셔틀/그랩 혼잡.",
+        tip: "뉴월드 숙박 옵션(2박 총 220만동/약 11만 원)으로 10명 전원 관람!",
+        mapPos: { 5: [19, 64] }
+      },
+      "meo_kitchen": {
+        id: "meo_kitchen", name: "메오키친 (MEO Kitchen)", cat: "식당", region: "여행자거리",
+        rating: 4.7, reviews: 8731, hours: "매일 10:30~21:30",
+        lat: 10.1972, lng: 103.9648,
+        familyFit: "위생·에어컨·한국인 입맛 모두 최상! 귀국 전 마지막 만찬으로 실패 없는 선택",
+        cons: "한국인 비중이 매우 높고 저녁 피크타임(18~20시)에는 웨이팅과 소음이 있음.",
+        tip: "2/19(금) 17:00 이른 방문으로 웨이팅 없이 쾌적하게 식사!",
+        mapPos: { 6: [29, 27] },
+        menus: [
+          { id: "m_mk1", name: "바삭한 반쎄오 (Banh Xeo)", vnd: 150000 },
+          { id: "m_mk2", name: "소고기 쌀국수 (Pho Bo)", vnd: 100000 },
+          { id: "m_mk3", name: "반미 짜오 (철판 반미)", vnd: 130000 },
+          { id: "m_mk4", name: "해산물 볶음밥", vnd: 190000 },
+          { id: "m_mk5", name: "패밀리 세트 (쌀국수2+반쎄오+반미짜오+모닝글로리)", vnd: 490000 },
+          { id: "m_mk6", name: "모닝글로리 마늘볶음", vnd: 75000 }
+        ]
+      },
+      "kingkong_mart": {
+        id: "kingkong_mart", name: "킹콩마트 (Kingkong Mart)", cat: "쇼핑", region: "여행자거리",
+        rating: 4.4, reviews: 5541, hours: "매일 08:00~23:30",
+        lat: 10.1945, lng: 103.9665,
+        familyFit: "기념품·커피·후추·과자를 정찰제로 한 번에 쇼핑(에어컨 완비)",
+        cons: "저녁 시간대 계산대 대기줄이 길고, 통로가 다소 좁아 유모차·휠체어 이동 불편.",
+        tip: "메오키친에서 도보 3분! 액체·과일은 위탁 수하물(15kg) 무게 확인 후 패킹.",
+        mapPos: { 6: [38, 44] }
+      }
+    };
+
+    const DEFAULT_PLAN = {
+      1: ["pqc_airport", "ara_hotel"],
+      2: ["ara_hotel", "okei_bistro", "noble_spa", "nahang_sen", "bee_farm", "agarwood_village", "lunasol", "thuan_kieu", "runam"],
+      3: ["lunasol", "hon_thom", "kiss_bridge", "goc_viet"],
+      4: ["lunasol", "new_world", "com_tho"],
+      5: ["new_world", "saigon_house", "times_corner", "kiss_show"],
+      6: ["new_world", "meo_kitchen", "kingkong_mart", "pqc_airport"]
+    };
+
+    // ===== 3. STATIC DATA (Accommodations, Vehicles, Shopping, Meds, Contacts, Checklist) =====
+    const ACCOM_DATA = [
+      {
+        badge: "#1 · 2/14(일) 1박", name: "푸꾸옥 소나시 아라 호텔 & 스파", sub: "중부 소나시 · 심야 도착용 가성비 숙소",
+        platform: "트립온 (푸꾸옥고스트)", code: "2F89D5204E", price: "245,000원 (49,000원 × 5실)",
+        room: "트윈 베드 룸 ONLY × 5실 (룸온리, 조식 불포함)",
+        time: "14:00 ~ 익일 12:00 (심야 체크인 통보 완료)",
+        cancel: "이용일 2일 전(2/12)까지 100% 무료 환불",
+        contact: "카톡 플러스친구 '푸꾸옥 고스트 투어 & 픽업샌딩'",
+        perks: ["성인6·청소년2·초등2 총 10명 반영", "소나시 야시장·더노블 이발소 도보권"]
+      },
+      {
+        badge: "#2 · 2/15(월)~17(수) 2박", name: "루나 솔 선셋 앤 파이어워크 시그니처", sub: "남부 선셋타운 · 오션뷰 & 불꽃놀이 명당",
+        platform: "아고다 (Agoda)", code: "1774463478", price: "약 860,400원 (실결제 VND 16,963,496)",
+        room: "2베드룸 오션뷰 발코니 × 2실 (80㎡, 싱글2+킹1, 성인8+아동2)",
+        time: "체크인 14:00 / 체크아웃 12:00 (1PM 얼리·레이트 혜택)",
+        cancel: "2027.02.07(일) 23:59까지 무료 취소",
+        contact: "+84939386998",
+        perks: ["객실 발코니·루프탑 수영장에서 불꽃놀이 관람", "익스프레스 체크인·무료 Wi-Fi·생수·피트니스"]
+      },
+      {
+        badge: "#3 · 2/17(수)~19(금) 2박", name: "푸꾸옥 뉴월드 리조트 (New World Resort)", sub: "남부 켐비치 · 5성급 4베드룸 프라이빗 풀빌라",
+        platform: "트립온 (얼리버드 프로모션)", code: "확정 1066905 / 예약 068202039F", price: "1,693,022원 (포인트 3,000P 포함)",
+        room: "디럭스 4베드 풀빌라 (성인 8, 아동 2)",
+        time: "체크인 15:00 / 체크아웃 12:00",
+        cancel: "체크인 18일 전까지 무료 취소",
+        contact: "reservations.phuquoc@newworldhotels.com",
+        perks: ["매일 조식 포함 (The Bay Kitchen 07:00~10:00)", "체크인 전·체크아웃 후 공용수영장·워터파크·샤워실 무료", "선셋타운 & 공항 무료 셔틀버스 운영"]
+      }
+    ];
+
+    const VEHICLE_DATA = [
+      {
+        badge: "2/14(일) 공항 픽업", name: "공항 → 소나시 아라호텔 단독 승합차",
+        platform: "마이리얼트립 · 스테이앤모어", code: "EXP-20261203-00018543",
+        price: "실결제 15,100원 (쿠폰 할인 적용)",
+        detail: "16인승 승합차(5~9인 기준) 1대 · 유류비/톨비 포함 · 성함 피켓 미팅",
+        contact: "+82 0263750054 (카톡: toursos)",
+        note: "도착 시차(서울 22:15 / 부산 23:30) 고려해 서울팀 4인 차량 추가 예약 여부 확인"
+      },
+      {
+        badge: "2/15(월) 4시간 투어", name: "기사 포함 16인승 단독 렌트카 (4시간)",
+        platform: "마이리얼트립 · 푸꾸옥택시투어", code: "EXP-20261203-00018349",
+        price: "실결제 59,450원 (쿠폰 50% 할인)",
+        detail: "16인승 신차(성인 5~10인) · 소나시→침향마을→벌꿀농장→선셋타운",
+        contact: "+84 0876172676 (카톡: 84gg)",
+        note: "이용 전 카톡(84gg)으로 픽업 시간(13:00)·경유지·인원 최종 전달 필수"
+      }
+    ];
+
+    const SHOPPING_DATA = [
+      { name: "아치카페 코코넛 커피", vnd: 66000, tag: "필수템" },
+      { name: "체리쉬 망고·파인 푸딩", vnd: 31000, tag: "아이간식" },
+      { name: "푸꾸옥 통후추", vnd: 39000, tag: "특산품" },
+      { name: "친수(Chin-Su) 칠리소스", vnd: 20000, tag: "요리" },
+      { name: "껍질 캐슈넛 (500g)", vnd: 129000, tag: "선물용" },
+      { name: "건망고 (500g)", vnd: 154000, tag: "인기" },
+      { name: "코코넛 크래커", vnd: 45000, tag: "간식" },
+      { name: "베트남 컵라면 (하오하오)", vnd: 10000, tag: "야식" },
+      { name: "사론파스 파스", vnd: 48000, tag: "어른선물" },
+      { name: "스트렙실 목캔디", vnd: 41000, tag: "약국" },
+      { name: "비판텐 연고", vnd: 69000, tag: "약국" },
+      { name: "레모스 모기기피제", vnd: 63000, tag: "필수" }
+    ];
+
+    const MEDS_DATA = [
+      { sym: "해열 · 진통", name: "Panadol (파란색) / Panadol Extra (빨간색)", note: "파란색=파라세타몰, 빨간색=카페인 포함(졸음방지). 어린이용 Hapacol 250." },
+      { sym: "설사 · 장염", name: "Smecta / Berberine / Lacteik", note: "Smecta(급성 설사), Berberine(장염), Lacteik(어린이·유아 설사)." },
+      { sym: "속쓰림 · 소화불량", name: "Zantac / Kremil-S / Dizzo", note: "위통·속쓰림 완화, Dizzo는 발포 소화제." },
+      { sym: "상처 연고", name: "Fucidin (빨간줄) / Fucidin H", note: "우리나라 후시딘과 동일. H는 염증 완화 복합 연고." },
+      { sym: "화상 · 햇빛", name: "Biafine", note: "물놀이 후 햇빛 화상 진정에 유용." },
+      { sym: "기침 · 종합감기", name: "Prospan / Panadol Cảm Cúm", note: "Prospan(기침 시럽), Panadol Cảm Cúm(종합 감기)." },
+      { sym: "알레르기 · 두드러기", name: "Aerius", note: "해산물 알레르기·두드러기 증상 완화." },
+      { sym: "눈 피로 · 열시트", name: "V.Rohto / Sakura", note: "물놀이 후 눈 충혈(V.Rohto), 아이 열시트(Sakura)." }
+    ];
+
+    const CONTACTS_DATA = [
+      { title: "외교부 영사콜센터 (24시간)", val: "+82-2-3210-0404", sub: "긴급 여권 분실·사건사고" },
+      { title: "베트남 긴급신고", val: "경찰 113 / 소방 114 / 구급 115", sub: "현지 긴급 번호" },
+      { title: "이스타항공 예약 (부산팀)", val: "HDBNPH", sub: "하나투어 HA2636185310" },
+      { title: "루나 솔 선셋 아파트", val: "+84939386998", sub: "2/15~17 · 아고다 1774463478" },
+      { title: "스테이앤모어 (2/14 픽업)", val: "+82 0263750054", sub: "카톡 toursos · EXP-20261203-00018543" },
+      { title: "푸꾸옥택시투어 (2/15 렌트)", val: "+84 0876172676", sub: "카톡 84gg · EXP-20261203-00018349" }
+    ];
+
+    const CHECKLIST_GROUPS = [
+      {
+        group: "출발 전 필수 예약 & 행정 (2026 최신)",
+        items: [
+          { id: "c1", text: "전원 여권 유효기간 확인 (귀국일 2027.02.20 기준 6개월 이상 = 2027.08.21 이후 만료)" },
+          { id: "c2", text: "출발 72시간 전 푸꾸옥 온라인 사전 입국신고(PAI) 작성 & QR 캡쳐 (prearrival.immigration.gov.vn)" },
+          { id: "c3", text: "2/14(일) 심야 입국 패스트트랙 신청 여부 확정 (부모님·아이들 권장)" },
+          { id: "c4", text: "2/14(일) 서울팀(22:15 도착) 공항→아라호텔 별도 차량 필요 여부 확인" },
+          { id: "c5", text: "2/15(월) 푸꾸옥택시투어 카톡(84gg)으로 13:00 픽업·일정 최종 확정" },
+          { id: "c6", text: "2/16(화) 혼똔섬 케이블카·워터파크·키스브릿지 QR 티켓 10매 사전 구매" },
+          { id: "c7", text: "2/19(금) 뉴월드→여행자거리 16인승 밴 & 19:00 마사지(서울 21시/부산 22시 공항 드랍) 예약" },
+          { id: "c8", text: "이스타(부산)·제주(서울 15kg) 수하물·좌석 확인 & 유심/eSIM·그랩 앱·트래블카드 준비" }
+        ]
+      },
+      {
+        group: "개인 준비물 & 물놀이",
+        items: [
+          { id: "c9", text: "여권 원본, 여권 사본, 항공권·숙소 바우처 (휴대폰 저장 + 인쇄본 1부)" },
+          { id: "c10", text: "수영복, 래시가드, 아쿠아슈즈(혼똔섬 바닥 뜨거움!), 튜브, 수경, 방수팩" },
+          { id: "c11", text: "반팔·반바지, 얇은 긴팔, 챙 넓은 모자, 선글라스, 양산, 선크림" },
+          { id: "c12", text: "기내용품(목베개·안대·간식), 충전기·보조배터리(반드시 기내!)" },
+          { id: "c13", text: "개인 상비약 (부모님 복용약, 해열·진통제, 지사제, 모기기피제)" }
+        ]
+      },
+      {
+        group: "공용 물품 (대가족 꿀템)",
+        items: [
+          { id: "c14", text: "비상식량: 햇반, 컵라면/봉지라면, 김, 김자반, 참치캔 등" },
+          { id: "c15", text: "일회용 수저·접시·종이컵, 비닐봉투, 멀티탭, 여행용 샤워기 필터" }
+        ]
+      }
+    ];
+
+    // ===== 4. STATE & PERSISTENCE (localStorage + URL Hash Sharing) =====
+    let state = {
+      activeTab: 'planner',
+      activeDay: 2,
+      mapMode: 'illust',
+      seniorMode: false,
+      seniorTab: 'days',
+      selectedSpotId: null,
+      expandedMenuSpotId: null,
+      diningRegion: '전체',
+      medQuery: '',
+      rate: 5.07,
+      plan: JSON.parse(JSON.stringify(DEFAULT_PLAN)),
+      customPlaces: {},
+      menuOrders: { "m_mk1": 2, "m_mk5": 2, "m_ct1": 3, "m_ct2": 3, "m_tc1": 8, "m_tc2": 2 },
+      checked: {}
+    };
+
+    function loadState() {
+      // 0) If opened from a shared downloaded HTML snapshot, apply embedded JSON state first
+      let loadedFromSnapshot = false;
+      try {
+        const el = document.getElementById('mangoSavedState');
+        if (el && el.textContent && el.textContent.trim().startsWith('{')) {
+          const emb = JSON.parse(el.textContent.trim());
+          if (emb.plan) state.plan = emb.plan;
+          if (emb.customPlaces) state.customPlaces = emb.customPlaces;
+          if (emb.menuOrders) state.menuOrders = emb.menuOrders;
+          if (emb.checked) state.checked = emb.checked;
+          if (emb.rate) state.rate = emb.rate;
+          if (typeof emb.seniorMode === 'boolean') state.seniorMode = emb.seniorMode;
+          loadedFromSnapshot = true;
+        }
+      } catch (e) {}
+      // 1) Try URL hash (#plan=...) first so shared family links immediately apply changes!
+      try {
+        if (window.location.hash && window.location.hash.startsWith('#plan=')) {
+          const b64 = window.location.hash.slice(6);
+          const jsonStr = decodeURIComponent(escape(atob(b64)));
+          const shared = JSON.parse(jsonStr);
+          if (shared.plan) state.plan = shared.plan;
+          if (shared.customPlaces) state.customPlaces = shared.customPlaces;
+          if (shared.menuOrders) state.menuOrders = shared.menuOrders;
+          if (shared.checked) state.checked = shared.checked;
+          if (shared.rate) state.rate = shared.rate;
+          showToast('가족이 공유한 최신 여행 일정을 불러왔습니다!');
+          return;
+        }
+      } catch (e) {}
+      if (loadedFromSnapshot) return;
+      // 2) Fallback to localStorage
+      try {
+        const raw = localStorage.getItem('mango_s4_planner_v4');
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved.plan) state.plan = saved.plan;
+          if (saved.customPlaces) state.customPlaces = saved.customPlaces;
+          if (saved.menuOrders) state.menuOrders = saved.menuOrders;
+          if (saved.checked) state.checked = saved.checked;
+          if (saved.rate) state.rate = saved.rate;
+          if (typeof saved.seniorMode === 'boolean') state.seniorMode = saved.seniorMode;
+        }
+      } catch (e) {}
+      // 3) URL query parameter override: ?mode=senior (for parents direct link)
+      try {
+        const qp = new URLSearchParams(window.location.search);
+        if (qp.get('mode') === 'senior') state.seniorMode = true;
+        else if (qp.get('mode') === 'normal') state.seniorMode = false;
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('mango_s4_planner_v4', JSON.stringify({
+          plan: state.plan,
+          customPlaces: state.customPlaces,
+          menuOrders: state.menuOrders,
+          checked: state.checked,
+          rate: state.rate,
+          seniorMode: state.seniorMode
+        }));
+      } catch (e) {}
+    }
+
+    function getPlace(id) {
+      return PLACES_DB[id] || state.customPlaces[id] || null;
+    }
+
+    function getAllPlaces() {
+      return Object.assign({}, PLACES_DB, state.customPlaces);
+    }
+
+    // ===== 5. TOAST & COPY & FAMILY SHARE LINK =====
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`${label} 복사 완료!`)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(`${label} 복사 완료!`); } catch (e) { showToast('복사에 실패했습니다.'); }
+      document.body.removeChild(ta);
+    }
+
+    const SHEET_SHARE_URL = 'https://docs.google.com/spreadsheets/d/12T4YmnlnpttPnC_OCmSaDmOm3tJtI2DQqOuNqePY4PY/edit';
+
+    function buildKakaoSummary() {
+      let lines = [
+        '🥭 [망고패밀리가 떴다 시즌4 - 푸꾸옥 남부]',
+        '📅 2027.02.14(일) ~ 02.20(토) · 10인 대가족',
+        '✈️ 부산(이스타 HDBNPH 346.8만) / 서울(제주 15kg 198.2만)',
+        '🏨 아라(2F89D5204E) → 루나솔(1774463478) → 뉴월드(1066905)',
+        ''
+      ];
+      for (let d = 1; d <= 6; d++) {
+        const stops = (state.plan[d] || []).map(getPlace).filter(Boolean);
+        const routeNames = stops.map((p, i) => `${i + 1}.${p.name.split(' (')[0]}`).join(' → ');
+        lines.push(`📍 ${DAY_MAPS[d].label}: ${routeNames || '미정'}`);
+      }
+      const chosenMenus = [];
+      let totalVnd = 0;
+      Object.values(getAllPlaces()).forEach(p => {
+        if (!p.menus) return;
+        const picked = p.menus.filter(m => (state.menuOrders[m.id] || 0) > 0);
+        if (picked.length) {
+          const itemsStr = picked.map(m => {
+            const q = state.menuOrders[m.id];
+            totalVnd += q * m.vnd;
+            return `${m.name}×${q}`;
+          }).join(', ');
+          chosenMenus.push(`- ${p.name.split(' (')[0]}: ${itemsStr}`);
+        }
+      });
+      if (chosenMenus.length) {
+        lines.push('', `🍽️ 사전 선택 메뉴 (예상 ${totalVnd.toLocaleString()}동 / 약 ${Math.round((totalVnd / 100) * state.rate).toLocaleString()}원)`);
+        lines.push(...chosenMenus);
+      }
+      lines.push('', `📊 실시간 구글 시트: ${SHEET_SHARE_URL}`);
+      return lines.join('\n');
+    }
+
+    function openShareModal() {
+      document.getElementById('kakaoPreviewText').value = buildKakaoSummary();
+      const modal = document.getElementById('shareModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeShareModal() {
+      const modal = document.getElementById('shareModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('headerShareBtn').addEventListener('click', openShareModal);
+    document.getElementById('closeShareModalBtn').addEventListener('click', closeShareModal);
+    document.getElementById('shareModal').addEventListener('click', e => {
+      if (e.target.id === 'shareModal') closeShareModal();
+    });
+    document.getElementById('copyKakaoTextBtn').addEventListener('click', () => {
+      copyText(document.getElementById('kakaoPreviewText').value, '카톡방 공유용 일정 요약');
+    });
+    document.getElementById('copySheetLinkBtn').addEventListener('click', () => {
+      copyText(SHEET_SHARE_URL, '구글 시트 공유 링크');
+    });
+    function getShareBaseUrl() {
+      try {
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          return window.location.origin + window.location.pathname;
+        }
+      } catch (e) {}
+      return '';
+    }
+    document.getElementById('copyWebUrlBtn').addEventListener('click', () => {
+      const base = getShareBaseUrl();
+      if (!base) { showToast('GitHub Pages 배포 후 고정 웹 주소가 자동 복사됩니다.'); return; }
+      copyText(base, '가족용 일반 웹 링크');
+    });
+    document.getElementById('copySeniorUrlBtn').addEventListener('click', () => {
+      const base = getShareBaseUrl();
+      if (!base) { showToast('GitHub Pages 배포 후 부모님 큰글씨 링크가 자동 복사됩니다.'); return; }
+      copyText(base + '?mode=senior', '부모님 큰글씨 전용 링크');
+    });
+    function buildExportHtml() {
+      const clone = document.documentElement.cloneNode(true);
+      // 1) Ensure share modal is closed in exported file
+      const modal = clone.querySelector('#shareModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      // 2) Ensure toast is hidden in exported file
+      const toast = clone.querySelector('#toast');
+      if (toast) {
+        toast.classList.add('opacity-0');
+        toast.classList.remove('opacity-100');
+      }
+      // 3) Reset Leaflet container so real map re-initializes cleanly on open
+      const lmap = clone.querySelector('#leafletMap');
+      if (lmap) {
+        lmap.innerHTML = '';
+        lmap.className = 'w-full h-full z-10';
+        lmap.removeAttribute('style');
+      }
+      // 4) Remove runtime-generated Tailwind style tags (Tailwind CDN will regenerate cleanly)
+      clone.querySelectorAll('head style').forEach(st => {
+        if (!st.textContent.includes('#mapViewport')) st.remove();
+      });
+      // 5) Write current edited state safely into pure-JSON script tag (escaping </ to prevent any HTML parser break)
+      const openAsSenior = !!(document.getElementById('exportSeniorDefaultChk') && document.getElementById('exportSeniorDefaultChk').checked);
+      const snapshot = JSON.stringify({
+        plan: state.plan,
+        customPlaces: state.customPlaces,
+        menuOrders: state.menuOrders,
+        checked: state.checked,
+        rate: state.rate,
+        seniorMode: openAsSenior
+      }).replace(/<\//g, '<\\/');
+      let stateEl = clone.querySelector('#mangoSavedState');
+      if (!stateEl) {
+        stateEl = document.createElement('script');
+        stateEl.id = 'mangoSavedState';
+        stateEl.type = 'application/json';
+        clone.querySelector('head').appendChild(stateEl);
+      }
+      stateEl.textContent = snapshot;
+      if (openAsSenior) {
+        const nav = clone.querySelector('#mainNav');
+        const nm = clone.querySelector('#normalMain');
+        const sv = clone.querySelector('#seniorView');
+        if (nav) nav.classList.add('hidden');
+        if (nm) nm.classList.add('hidden');
+        if (sv) sv.classList.remove('hidden');
+      }
+      return '<!DOCTYPE html>\n' + clone.outerHTML;
+    }
+
+    document.getElementById('downloadUpdatedHtmlBtn').addEventListener('click', () => {
+      try {
+        const docHtml = buildExportHtml();
+        const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '망고패밀리_시즌4_푸꾸옥_가이드북.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('최신 일정이 담긴 가이드북(.html)을 저장했습니다! 카톡방에 올려 공유하세요.');
+      } catch (e) {
+        showToast('파일 저장 중 오류가 발생했습니다.');
+      }
+    });
+
+    // ===== 6. ZOOM & PAN ENGINE (Map NEVER disappears!) =====
+    let mapZoom = 1, panX = 0, panY = 0, isDragging = false, startX = 0, startY = 0;
+    const mapViewport = document.getElementById('mapViewport');
+    const mapStage = document.getElementById('mapStage');
+
+    function applyMapTransform() {
+      const vw = mapViewport.clientWidth || 600;
+      const vh = mapViewport.clientHeight || 337;
+      const minX = vw - vw * mapZoom;
+      const minY = vh - vh * mapZoom;
+      panX = Math.min(0, Math.max(minX, panX));
+      panY = Math.min(0, Math.max(minY, panY));
+      mapStage.style.transform = `translate(${panX}px, ${panY}px) scale(${mapZoom})`;
+      document.getElementById('zoomLevelText').textContent = `${Math.round(mapZoom * 100)}%`;
+    }
+
+    function setZoom(newZoom) {
+      const vw = mapViewport.clientWidth || 600;
+      const vh = mapViewport.clientHeight || 337;
+      const clamped = Math.min(3.5, Math.max(1, newZoom));
+      const ratio = clamped / mapZoom;
+      panX = vw / 2 - (vw / 2 - panX) * ratio;
+      panY = vh / 2 - (vh / 2 - panY) * ratio;
+      mapZoom = clamped;
+      applyMapTransform();
+    }
+
+    document.getElementById('zoomInBtn').addEventListener('click', () => setZoom(mapZoom + 0.5));
+    document.getElementById('zoomOutBtn').addEventListener('click', () => setZoom(mapZoom - 0.5));
+    document.getElementById('zoomResetBtn').addEventListener('click', () => { mapZoom = 1; panX = 0; panY = 0; applyMapTransform(); });
+
+    mapViewport.addEventListener('wheel', e => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.25 : -0.25;
+      setZoom(mapZoom + delta);
+    }, { passive: false });
+
+    mapViewport.addEventListener('pointerdown', e => {
+      if (e.target.closest('.map-pin')) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+      mapViewport.setPointerCapture(e.pointerId);
+    });
+    mapViewport.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      applyMapTransform();
+    });
+    mapViewport.addEventListener('pointerup', () => { isDragging = false; });
+    mapViewport.addEventListener('pointercancel', () => { isDragging = false; });
+    window.addEventListener('resize', applyMapTransform);
+
+    // ===== 6B. REAL MAP (Leaflet + Keyless ArcGIS World Street Map) =====
+    let leafletMap = null;
+    let leafletLayerGroup = null;
+
+    function initLeafletIfNeeded() {
+      if (leafletMap || typeof L === 'undefined') return;
+      leafletMap = L.map('leafletMap', { zoomControl: true }).setView([10.08, 104.00], 11);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 18
+      }).addTo(leafletMap);
+      leafletLayerGroup = L.layerGroup().addTo(leafletMap);
+    }
+
+    function renderRealMap(stops) {
+      initLeafletIfNeeded();
+      if (!leafletMap || !leafletLayerGroup) return;
+      leafletLayerGroup.clearLayers();
+      const latlngs = [];
+      stops.forEach((p, idx) => {
+        if (!p.lat || !p.lng) return;
+        const ll = [p.lat, p.lng];
+        latlngs.push(ll);
+        const isSel = state.selectedSpotId === p.id;
+        const icon = L.divIcon({
+          className: '',
+          html: `<div style="transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;">
+            <span style="background:#0f172a;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,0.3);margin-bottom:2px;">${p.name.split(' (')[0]}</span>
+            <span style="width:24px;height:24px;border-radius:9999px;background:${isSel ? '#0f766e' : '#ea580c'};color:#fff;border:2px solid #fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.35);">${idx + 1}</span>
+          </div>`,
+          iconSize: [0, 0]
+        });
+        const marker = L.marker(ll, { icon }).addTo(leafletLayerGroup);
+        marker.on('click', () => {
+          state.selectedSpotId = p.id;
+          if (p.menus) state.expandedMenuSpotId = p.id;
+          renderPlanner();
+        });
+      });
+      if (latlngs.length >= 2) {
+        L.polyline(latlngs, { color: '#ea580c', weight: 3.5, dashArray: '6, 6', opacity: 0.9 }).addTo(leafletLayerGroup);
+      }
+      if (latlngs.length >= 2) {
+        leafletMap.fitBounds(L.latLngBounds(latlngs), { padding: [40, 40], maxZoom: 15 });
+      } else if (latlngs.length === 1) {
+        leafletMap.setView(latlngs[0], 14);
+      }
+      setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(); }, 80);
+    }
+
+    function setMapMode(mode) {
+      state.mapMode = mode;
+      const isIllust = mode === 'illust';
+      document.getElementById('mapViewport').classList.toggle('hidden', !isIllust);
+      document.getElementById('illustZoomControls').classList.toggle('hidden', !isIllust);
+      document.getElementById('realMapWrap').classList.toggle('hidden', isIllust);
+      document.getElementById('modeIllustBtn').className = `px-2.5 py-1 rounded-md text-[11px] font-bold ${isIllust ? 'bg-white text-ocean-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+      document.getElementById('modeRealBtn').className = `px-2.5 py-1 rounded-md text-[11px] font-bold ${!isIllust ? 'bg-white text-ocean-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+      if (!isIllust) {
+        const stops = (state.plan[state.activeDay] || []).map(getPlace).filter(Boolean);
+        renderRealMap(stops);
+      } else {
+        applyMapTransform();
+      }
+    }
+    document.getElementById('modeIllustBtn').addEventListener('click', () => setMapMode('illust'));
+    document.getElementById('modeRealBtn').addEventListener('click', () => setMapMode('real'));
+
+    // ===== 7. GOOGLE MAPS MULTI-STOP ROUTE & KML EXPORT =====
+    document.getElementById('openGmapsRouteBtn').addEventListener('click', () => {
+      const ids = state.plan[state.activeDay] || [];
+      const stops = ids.map(getPlace).filter(Boolean);
+      if (!stops.length) { showToast('이 날짜에 등록된 장소가 없습니다.'); return; }
+      const parts = stops.map(p => (p.lat && p.lng) ? `${p.lat},${p.lng}` : encodeURIComponent(`${p.name} Phu Quoc`));
+      const url = `https://www.google.com/maps/dir/${parts.join('/')}`;
+      window.open(url, '_blank', 'noopener');
+    });
+
+    function escapeXml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('downloadKmlBtn').addEventListener('click', () => {
+      let foldersXml = '';
+      for (let d = 1; d <= 6; d++) {
+        const ids = state.plan[d] || [];
+        const stops = ids.map(getPlace).filter(Boolean);
+        let placemarks = '';
+        const coords = [];
+        stops.forEach((p, idx) => {
+          const lat = p.lat || 10.05;
+          const lng = p.lng || 104.00;
+          coords.push(`${lng},${lat},0`);
+          const selMenus = (p.menus || []).filter(m => (state.menuOrders[m.id] || 0) > 0)
+            .map(m => `${m.name} x${state.menuOrders[m.id]}`).join(', ');
+          const desc = `[${p.cat}] ★${p.rating || '-'} (${p.reviews || 0}건)\n이용시간: ${p.hours || '-'}\n가족적합도: ${p.familyFit || '-'}\n주의/단점: ${p.cons || '-'}${selMenus ? `\n선택메뉴: ${selMenus}` : ''}`;
+          placemarks += `
+      <Placemark>
+        <name>${escapeXml(`${idx + 1}. ${p.name}`)}</name>
+        <description>${escapeXml(desc)}</description>
+        <Point><coordinates>${lng},${lat},0</coordinates></Point>
+      </Placemark>`;
+        });
+        if (coords.length >= 2) {
+          placemarks += `
+      <Placemark>
+        <name>${escapeXml(`Day ${d} 이동 경로`)}</name>
+        <LineString><tessellate>1</tessellate><coordinates>${coords.join(' ')}</coordinates></LineString>
+      </Placemark>`;
+        }
+        foldersXml += `
+    <Folder>
+      <name>${escapeXml(`${DAY_MAPS[d].label} - ${DAY_MAPS[d].theme}`)}</name>${placemarks}
+    </Folder>`;
+      }
+      const kml = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>망고패밀리가 떴다 시즌4 - 푸꾸옥 남부 여행지도</name>
+    <description>2027.02.14~02.20 10인 대가족 맞춤형 여행 동선</description>${foldersXml}
+  </Document>
+</kml>`;
+      const blob = new Blob([kml], { type: 'application/vnd.google-earth.kml+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mango_family_s4_phuquoc.kml';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Google 내 지도용 KML 파일이 저장되었습니다!');
+    });
+
+    // ===== 8. PLANNER RENDER =====
+    const CAT_BADGE = {
+      '교통': 'bg-sky-100 text-sky-800',
+      '숙소': 'bg-emerald-100 text-emerald-800',
+      '식당': 'bg-orange-100 text-orange-800',
+      '카페': 'bg-amber-100 text-amber-900',
+      '관광': 'bg-teal-100 text-teal-800',
+      '쇼핑': 'bg-purple-100 text-purple-800',
+      '스파': 'bg-pink-100 text-pink-800',
+      '쇼': 'bg-rose-100 text-rose-800'
+    };
+
+    function getPinPos(place, day, idx, total) {
+      if (place.mapPos && place.mapPos[day]) return place.mapPos[day];
+      // Deterministic neat spread if added to another day or custom
+      const x = 18 + ((idx * 64) / Math.max(1, total - 1));
+      const y = 30 + ((idx % 2) * 32);
+      return [Math.round(x), Math.round(y)];
+    }
+
+    function calcSpotMenuTotal(place) {
+      if (!place || !place.menus) return { count: 0, vnd: 0 };
+      let count = 0, vnd = 0;
+      place.menus.forEach(m => {
+        const q = state.menuOrders[m.id] || 0;
+        if (q > 0) { count += q; vnd += q * m.vnd; }
+      });
+      return { count, vnd };
+    }
+
+    function renderPlanner() {
+      const day = state.activeDay;
+      const meta = DAY_MAPS[day];
+      const ids = state.plan[day] || [];
+      const stops = ids.map(getPlace).filter(Boolean);
+
+      // Day selector tabs
+      const tabsEl = document.getElementById('plannerDayTabs');
+      tabsEl.innerHTML = Object.keys(DAY_MAPS).map(d => {
+        const dn = Number(d);
+        const active = dn === day;
+        return `<button type="button" data-pday="${dn}" class="pday-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ${active ? 'bg-sunset-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${DAY_MAPS[dn].label}</button>`;
+      }).join('');
+      tabsEl.querySelectorAll('.pday-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.activeDay = Number(b.dataset.pday);
+          state.selectedSpotId = null;
+          mapZoom = 1; panX = 0; panY = 0;
+          applyMapTransform();
+          renderPlanner();
+        });
+      });
+
+      // Summary bar
+      document.getElementById('plannerDaySummary').innerHTML = `
+        <div><strong class="text-slate-900">${meta.theme}</strong> <span class="text-slate-400 mx-1">|</span> <span>총 ${stops.length}개 경유지</span></div>
+        <span class="font-bold text-ocean-700">🛏️ ${meta.stay}</span>
+      `;
+
+      // Map image & caption
+      document.getElementById('mapImage').src = meta.img;
+      document.getElementById('mapCaption').textContent = `${meta.label} · ${meta.theme}`;
+
+      // Pins & SVG route
+      const pinsLayer = document.getElementById('pinsLayer');
+      const routeSvg = document.getElementById('routeSvg');
+      const pts = stops.map((p, idx) => getPinPos(p, day, idx, stops.length));
+
+      if (pts.length >= 2) {
+        const dPath = pts.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt[0]} ${pt[1]}`).join(' ');
+        routeSvg.innerHTML = `
+          <path d="${dPath}" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="${dPath}" fill="none" stroke="#ea580c" stroke-width="0.7" stroke-dasharray="1.8 1.4" stroke-linecap="round" stroke-linejoin="round" />
+        `;
+      } else {
+        routeSvg.innerHTML = '';
+      }
+
+      pinsLayer.innerHTML = stops.map((p, idx) => {
+        const [x, y] = pts[idx];
+        const isSel = state.selectedSpotId === p.id;
+        return `
+          <button type="button" data-pin="${p.id}" style="left:${x}%; top:${y}%;" class="map-pin ${isSel ? 'selected' : ''} absolute -translate-x-1/2 -translate-y-full flex flex-col items-center group focus:outline-none">
+            <span class="px-1.5 py-0.5 mb-0.5 rounded bg-slate-900/90 text-white text-[10px] font-bold whitespace-nowrap shadow max-w-[110px] truncate">${p.name.split(' (')[0]}</span>
+            <span class="w-6 h-6 rounded-full ${isSel ? 'bg-ocean-700 ring-2 ring-white' : 'bg-sunset-600 ring-2 ring-white'} text-white text-[11px] font-extrabold flex items-center justify-center shadow-md">${idx + 1}</span>
+          </button>
+        `;
+      }).join('');
+
+      pinsLayer.querySelectorAll('.map-pin').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          state.selectedSpotId = btn.dataset.pin;
+          const p = getPlace(state.selectedSpotId);
+          if (p && p.menus) state.expandedMenuSpotId = p.id;
+          renderPlanner();
+        });
+      });
+
+      if (state.mapMode === 'real') renderRealMap(stops);
+      if (typeof renderCardNews === 'function') renderCardNews();
+
+      // Day total meal cost
+      let dayMealVnd = 0;
+      stops.forEach(p => { dayMealVnd += calcSpotMenuTotal(p).vnd; });
+      const dayMealKrw = Math.round((dayMealVnd / 100) * state.rate);
+      document.getElementById('dayMealTotalBadge').textContent = `오늘 선택 식비: ${dayMealVnd.toLocaleString()}동 (약 ${dayMealKrw.toLocaleString()}원)`;
+
+      // Selected spot focus card
+      const selCard = document.getElementById('selectedSpotCard');
+      const selPlace = state.selectedSpotId ? getPlace(state.selectedSpotId) : null;
+      if (selPlace) {
+        selCard.classList.remove('hidden');
+        selCard.innerHTML = renderPlaceDetailCard(selPlace);
+        bindMenuButtons(selCard);
+      } else {
+        selCard.classList.add('hidden');
+      }
+
+      // Editable itinerary list
+      const listEl = document.getElementById('itineraryList');
+      if (!stops.length) {
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">아래에서 장소를 추가해 일정을 구성해 보세요.</div>`;
+      } else {
+        listEl.innerHTML = stops.map((p, idx) => {
+          const mt = calcSpotMenuTotal(p);
+          const isMenuOpen = state.expandedMenuSpotId === p.id;
+          const isSel = state.selectedSpotId === p.id;
+          return `
+            <div class="p-3.5 transition-colors ${isSel ? 'bg-ocean-50/70' : 'hover:bg-slate-50/80'}">
+              <div class="flex items-start gap-2.5">
+                <button type="button" data-focus="${p.id}" class="focus-btn w-6 h-6 mt-0.5 rounded-full bg-sunset-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</button>
+                <div class="flex-1 min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-focus="${p.id}" class="focus-btn text-sm font-extrabold text-slate-900 text-left hover:text-ocean-700">${p.name}</button>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${CAT_BADGE[p.cat] || 'bg-slate-100 text-slate-700'}">${p.cat}</span>
+                    ${p.rating ? `<span class="text-[11px] font-bold text-amber-600">★${p.rating} <span class="text-slate-400 font-normal">(${p.reviews.toLocaleString()})</span></span>` : ''}
+                  </div>
+                  <div class="text-[11px] text-slate-500">🕒 ${p.hours || '운영시간 확인'}</div>
+                  ${p.familyFit ? `<div class="text-[11px] text-ocean-800 bg-ocean-50 rounded-md px-2 py-1">👨‍👩‍👧‍👦 <strong>3대 가족:</strong> ${p.familyFit}</div>` : ''}
+                  ${p.cons ? `<div class="text-[11px] text-rose-800 bg-rose-50/80 rounded-md px-2 py-1">⚠️ <strong>리뷰 단점:</strong> ${p.cons}</div>` : ''}
+                  <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                    ${p.menus ? `<button type="button" data-toggle-menu="${p.id}" class="toggle-menu-btn px-2.5 py-1 rounded-md ${mt.count > 0 ? 'bg-sunset-600 text-white' : 'bg-orange-50 text-orange-800 border border-orange-200'} text-[11px] font-bold">🍽️ 메뉴 선택 ${mt.count > 0 ? `(${mt.count}개 · ${Math.round((mt.vnd/100)*state.rate).toLocaleString()}원)` : ''}</button>` : ''}
+                    <a href="${p.mapUrl ? p.mapUrl : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + ' Phu Quoc')}`}" target="_blank" rel="noopener" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">구글맵</a>
+                  </div>
+                  ${p.menus && isMenuOpen ? renderInlineMenuPicker(p) : ''}
+                </div>
+                <div class="flex flex-col gap-1 shrink-0">
+                  <button type="button" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} class="move-up-btn w-6 h-6 rounded border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-30 text-[10px] font-bold" aria-label="위로">▲</button>
+                  <button type="button" data-move-down="${idx}" ${idx === stops.length - 1 ? 'disabled' : ''} class="move-down-btn w-6 h-6 rounded border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-30 text-[10px] font-bold" aria-label="아래로">▼</button>
+                  <button type="button" data-remove="${idx}" class="remove-btn w-6 h-6 rounded border border-rose-200 bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 text-[10px] font-bold" aria-label="삭제">✕</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Bind list actions
+      listEl.querySelectorAll('.focus-btn').forEach(b => b.addEventListener('click', () => {
+        state.selectedSpotId = b.dataset.focus;
+        renderPlanner();
+      }));
+      listEl.querySelectorAll('.toggle-menu-btn').forEach(b => b.addEventListener('click', () => {
+        state.expandedMenuSpotId = state.expandedMenuSpotId === b.dataset.toggleMenu ? null : b.dataset.toggleMenu;
+        renderPlanner();
+      }));
+      listEl.querySelectorAll('.move-up-btn').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.moveUp);
+        if (i > 0) {
+          const arr = state.plan[day];
+          [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+          saveState(); renderPlanner();
+        }
+      }));
+      listEl.querySelectorAll('.move-down-btn').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.moveDown);
+        const arr = state.plan[day];
+        if (i < arr.length - 1) {
+          [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
+          saveState(); renderPlanner();
+        }
+      }));
+      listEl.querySelectorAll('.remove-btn').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.dataset.remove);
+        state.plan[day].splice(i, 1);
+        saveState(); renderPlanner();
+        showToast('장소를 일정에서 제외했습니다.');
+      }));
+      bindMenuButtons(listEl);
+
+      // Addable pool (places not in current day)
+      const allP = Object.values(getAllPlaces()).filter(p => !ids.includes(p.id));
+      document.getElementById('addablePool').innerHTML = allP.map(p => `
+        <button type="button" data-add-spot="${p.id}" class="add-spot-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-ocean-700 hover:text-white text-slate-700 text-[11px] font-semibold transition-colors">+ ${p.name.split(' (')[0]} <span class="opacity-70">(${p.region})</span></button>
+      `).join('');
+      document.querySelectorAll('.add-spot-btn').forEach(b => b.addEventListener('click', () => {
+        state.plan[day].push(b.dataset.addSpot);
+        state.selectedSpotId = b.dataset.addSpot;
+        saveState(); renderPlanner();
+        showToast('일정에 장소를 추가했습니다.');
+      }));
+    }
+
+    function renderInlineMenuPicker(place) {
+      const r = state.rate || 5.07;
+      return `
+        <div class="mt-2 p-2.5 rounded-xl bg-white border border-orange-200 space-y-1.5">
+          <div class="text-[11px] font-extrabold text-orange-900">📋 메뉴 클릭 선택 (수량 조절)</div>
+          ${place.menus.map(m => {
+            const qty = state.menuOrders[m.id] || 0;
+            const krw = Math.round((m.vnd / 100) * r);
+            return `
+              <div class="flex items-center justify-between gap-2 text-[11px] py-1 border-b border-slate-100 last:border-0">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-800 truncate">${m.name}</div>
+                  <div class="text-[10px] text-slate-500">${m.vnd.toLocaleString()}동 (약 ${krw.toLocaleString()}원)</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-menu-dec="${m.id}" class="menu-dec w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">−</button>
+                  <span class="w-5 text-center font-extrabold ${qty > 0 ? 'text-sunset-600' : 'text-slate-400'}">${qty}</span>
+                  <button type="button" data-menu-inc="${m.id}" class="menu-inc w-6 h-6 rounded bg-sunset-100 hover:bg-sunset-600 hover:text-white font-bold text-sunset-700">+</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderPlaceDetailCard(p) {
+      return `
+        <div class="space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${CAT_BADGE[p.cat] || 'bg-slate-100'}">${p.region} · ${p.cat}</span>
+              <h3 class="text-base font-extrabold text-slate-900 mt-1">${p.name}</h3>
+            </div>
+            ${p.rating ? `<div class="text-right"><div class="text-sm font-extrabold text-amber-600">★ ${p.rating}</div><div class="text-[10px] text-slate-500">구글 리뷰 ${p.reviews.toLocaleString()}건</div></div>` : ''}
+          </div>
+          <div class="text-xs text-slate-600">🕒 <strong>이용시간:</strong> ${p.hours || '-'}</div>
+          ${p.familyFit ? `<div class="text-xs text-ocean-900 bg-ocean-50 rounded-lg p-2">👨‍👩‍👧‍👦 <strong>70대 부모님 & 아이들:</strong> ${p.familyFit}</div>` : ''}
+          ${p.cons ? `<div class="text-xs text-rose-900 bg-rose-50 rounded-lg p-2">⚠️ <strong>최근 리뷰 단점:</strong> ${p.cons}</div>` : ''}
+          ${p.tip ? `<div class="text-xs text-slate-700 bg-slate-50 rounded-lg p-2">💡 ${p.tip}</div>` : ''}
+          ${p.menus ? renderInlineMenuPicker(p) : ''}
+        </div>
+      `;
+    }
+
+    function bindMenuButtons(container) {
+      container.querySelectorAll('.menu-inc').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.menuInc;
+        state.menuOrders[id] = (state.menuOrders[id] || 0) + 1;
+        saveState(); renderPlanner(); renderDining();
+      }));
+      container.querySelectorAll('.menu-dec').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.menuDec;
+        state.menuOrders[id] = Math.max(0, (state.menuOrders[id] || 0) - 1);
+        saveState(); renderPlanner(); renderDining();
+      }));
+    }
+
+    document.getElementById('resetDayPlanBtn').addEventListener('click', () => {
+      state.plan[state.activeDay] = [...DEFAULT_PLAN[state.activeDay]];
+      saveState(); renderPlanner();
+      showToast(`Day ${state.activeDay} 기본 추천 동선으로 복원했습니다.`);
+    });
+
+    document.getElementById('toggleCustomFormBtn').addEventListener('click', () => {
+      document.getElementById('customSpotForm').classList.toggle('hidden');
+    });
+
+    document.getElementById('customSpotForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('customName').value.trim();
+      if (!name) return;
+      const cat = document.getElementById('customCat').value;
+      const hours = document.getElementById('customHours').value.trim() || '현지 운영시간 확인';
+      const note = document.getElementById('customNote').value.trim();
+      const id = 'custom_' + Date.now();
+      state.customPlaces[id] = {
+        id, name, cat, region: '직접추가', hours,
+        familyFit: note || '가족 직접 추가 장소', cons: '', tip: note,
+        lat: 10.02, lng: 104.01
+      };
+      state.plan[state.activeDay].push(id);
+      state.selectedSpotId = id;
+      document.getElementById('customSpotForm').reset();
+      document.getElementById('customSpotForm').classList.add('hidden');
+      saveState(); renderPlanner();
+      showToast(`'${name}'이(가) Day ${state.activeDay}에 추가되었습니다.`);
+    });
+
+    // ===== 9. DINING & MENU TAB RENDER =====
+    const DINING_REGIONS = ['전체', '소나시', '선셋타운', '혼똔섬', '켐비치', '여행자거리'];
+    function renderDining() {
+      const fWrap = document.getElementById('diningRegionFilters');
+      fWrap.innerHTML = DINING_REGIONS.map(r => `
+        <button type="button" data-dreg="${r}" class="dreg-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${state.diningRegion === r ? 'bg-ocean-700 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">${r}</button>
+      `).join('');
+      fWrap.querySelectorAll('.dreg-btn').forEach(b => b.addEventListener('click', () => {
+        state.diningRegion = b.dataset.dreg; renderDining();
+      }));
+
+      const allDining = Object.values(PLACES_DB).filter(p => p.menus);
+      let grandCount = 0, grandVnd = 0;
+      allDining.forEach(p => {
+        const t = calcSpotMenuTotal(p);
+        grandCount += t.count; grandVnd += t.vnd;
+      });
+      const grandKrw = Math.round((grandVnd / 100) * state.rate);
+      document.getElementById('diningGrandTotal').textContent = `전체 선택 메뉴: ${grandCount}개 · ${grandVnd.toLocaleString()}동 (약 ${grandKrw.toLocaleString()}원)`;
+
+      const list = state.diningRegion === '전체' ? allDining : allDining.filter(p => p.region === state.diningRegion);
+      const wrap = document.getElementById('diningContainer');
+      wrap.innerHTML = list.map(p => {
+        const mt = calcSpotMenuTotal(p);
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-ocean-50 text-ocean-700 text-[10px] font-bold">${p.region} · ${p.cat}</span>
+                <h3 class="text-sm font-extrabold text-slate-900 mt-1">${p.name}</h3>
+                <div class="text-[11px] text-slate-500">🕒 ${p.hours}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-extrabold text-amber-600">★ ${p.rating}</div>
+                <div class="text-[10px] text-slate-400">리뷰 ${p.reviews.toLocaleString()}</div>
+              </div>
+            </div>
+            <div class="text-[11px] text-ocean-900 bg-ocean-50 rounded-lg px-2.5 py-1.5">👨‍👩‍👧‍👦 ${p.familyFit}</div>
+            <div class="text-[11px] text-rose-800 bg-rose-50/80 rounded-lg px-2.5 py-1.5">⚠️ ${p.cons}</div>
+            ${renderInlineMenuPicker(p)}
+            <div class="flex items-center justify-between pt-1 text-xs">
+              <span class="font-bold text-sunset-700">선택 소계: ${mt.vnd.toLocaleString()}동 (약 ${Math.round((mt.vnd/100)*state.rate).toLocaleString()}원)</span>
+              <a href="${p.mapUrl ? p.mapUrl : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + ' Phu Quoc')}`}" target="_blank" rel="noopener" class="text-[11px] font-bold text-ocean-700 hover:underline">📍 구글맵</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+      bindMenuButtons(wrap);
+    }
+
+    // ===== 10. OTHER TABS RENDER =====
+    function setTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(`panel-${tabName}`);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = `nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors ${isActive ? 'bg-ocean-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
+      });
+      if (tabName === 'planner') applyMapTransform();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+    function updateDDay() {
+      const diff = Math.ceil((new Date('2027-02-14T00:00:00+09:00') - new Date()) / 86400000);
+      document.getElementById('ddayBadge').textContent = diff > 0 ? `출발 D-${diff}` : '출발 완료 ✈️';
+    }
+
+    // Currency
+    const rateInput = document.getElementById('rateInput');
+    const vndInput = document.getElementById('vndInput');
+    const krwInput = document.getElementById('krwInput');
+    function calcFromVnd() {
+      state.rate = parseFloat(rateInput.value) || 5.07;
+      krwInput.value = Math.round(((parseFloat(vndInput.value) || 0) / 100) * state.rate);
+      saveState(); renderShopping(); renderPlanner(); renderDining();
+    }
+    function calcFromKrw() {
+      state.rate = parseFloat(rateInput.value) || 5.07;
+      vndInput.value = state.rate > 0 ? Math.round(((parseFloat(krwInput.value) || 0) / state.rate) * 100) : 0;
+    }
+    vndInput.addEventListener('input', calcFromVnd);
+    krwInput.addEventListener('input', calcFromKrw);
+    rateInput.addEventListener('input', calcFromVnd);
+    document.querySelectorAll('.quick-vnd').forEach(b => b.addEventListener('click', () => { vndInput.value = b.dataset.vnd; calcFromVnd(); }));
+    document.querySelectorAll('.home-copy-btn').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy, b.dataset.label)));
+
+    function renderBookings() {
+      document.getElementById('accomContainer').innerHTML = ACCOM_DATA.map(a => `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-ocean-50 text-ocean-700 text-xs font-bold mb-1">${a.badge}</span>
+              <h4 class="text-base font-extrabold text-slate-900">${a.name}</h4>
+              <p class="text-xs text-slate-500">${a.sub}</p>
+            </div>
+            <div class="text-left sm:text-right">
+              <div class="text-sm font-extrabold text-sunset-600">${a.price}</div>
+              <div class="text-[11px] text-slate-500">${a.platform}</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-slate-50 rounded-xl p-3">
+            <div><span class="text-slate-500">객실:</span> <strong class="text-slate-800">${a.room}</strong></div>
+            <div><span class="text-slate-500">시간:</span> <strong class="text-slate-800">${a.time}</strong></div>
+            <div><span class="text-slate-500">취소:</span> <strong class="text-emerald-700">${a.cancel}</strong></div>
+            <div><span class="text-slate-500">연락:</span> <strong class="text-slate-800">${a.contact}</strong></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap gap-1.5">
+              ${a.perks.map(p => `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 text-[11px] font-medium">✓ ${p}</span>`).join('')}
+            </div>
+            <button type="button" data-copy="${a.code}" data-label="${a.name} 예약번호" class="copy-btn shrink-0 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-ocean-700 text-white text-xs font-semibold">📋 번호 복사 (${a.code})</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('vehicleContainer').innerHTML = VEHICLE_DATA.map(v => `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-sunset-50 text-sunset-700 text-xs font-bold">${v.badge}</span>
+              <span class="text-xs font-extrabold text-slate-900">${v.price}</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900">${v.name}</h4>
+            <p class="text-xs text-slate-600">${v.detail}</p>
+            <p class="text-xs text-slate-500">${v.platform} · ${v.contact}</p>
+            <div class="text-[11px] text-amber-900 bg-amber-50 rounded-lg p-2">⚠️ ${v.note}</div>
+          </div>
+          <button type="button" data-copy="${v.code}" data-label="${v.name} 예약번호" class="copy-btn w-full py-2 rounded-lg bg-slate-100 hover:bg-ocean-700 hover:text-white text-slate-800 text-xs font-bold">📋 예약번호 복사 (${v.code})</button>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('#panel-bookings .copy-btn').forEach(btn => btn.addEventListener('click', () => copyText(btn.dataset.copy, btn.dataset.label)));
+    }
+
+    function renderShopping() {
+      const r = state.rate || 5.07;
+      document.getElementById('shoppingGrid').innerHTML = SHOPPING_DATA.map(item => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-2">
+          <div>
+            <span class="inline-block px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold text-ocean-700 mb-1">${item.tag}</span>
+            <div class="text-xs font-bold text-slate-900">${item.name}</div>
+          </div>
+          <div class="pt-1 border-t border-slate-200">
+            <div class="text-xs font-extrabold text-sunset-600">${item.vnd.toLocaleString()}동</div>
+            <div class="text-[11px] text-slate-500">약 ${Math.round((item.vnd / 100) * r).toLocaleString()}원</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderMeds() {
+      const q = state.medQuery.trim().toLowerCase();
+      const filtered = MEDS_DATA.filter(m => !q || m.sym.toLowerCase().includes(q) || m.name.toLowerCase().includes(q) || m.note.toLowerCase().includes(q));
+      const wrap = document.getElementById('medTable');
+      wrap.innerHTML = filtered.length ? filtered.map(m => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 text-[11px] font-bold">${m.sym}</span>
+          <div class="text-sm font-extrabold text-slate-900">${m.name}</div>
+          <div class="text-xs text-slate-600">${m.note}</div>
+        </div>
+      `).join('') : `<div class="col-span-full text-center py-6 text-xs text-slate-400">검색 결과가 없습니다.</div>`;
+    }
+    document.getElementById('medSearch').addEventListener('input', e => { state.medQuery = e.target.value; renderMeds(); });
+
+    function renderContacts() {
+      document.getElementById('contactsGrid').innerHTML = CONTACTS_DATA.map(c => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-slate-900">${c.title}</div>
+            <div class="text-xs font-semibold text-ocean-700 mt-0.5 break-all">${c.val}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${c.sub}</div>
+          </div>
+          <button type="button" data-copy="${c.val}" data-label="${c.title}" class="contact-copy-btn self-start px-2.5 py-1 rounded-md bg-white border border-slate-300 hover:bg-ocean-700 hover:text-white text-[11px] font-semibold">복사</button>
+        </div>
+      `).join('');
+      document.querySelectorAll('.contact-copy-btn').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy, b.dataset.label)));
+    }
+
+    function renderChecklist() {
+      const allItems = CHECKLIST_GROUPS.flatMap(g => g.items);
+      const doneCount = allItems.filter(i => state.checked[i.id]).length;
+      const pct = allItems.length ? Math.round((doneCount / allItems.length) * 100) : 0;
+      document.getElementById('checkProgressText').textContent = `${doneCount} / ${allItems.length} 완료 (${pct}%)`;
+      document.getElementById('checkProgressBar').style.width = `${pct}%`;
+      document.getElementById('navCheckBadge').textContent = `${doneCount}/${allItems.length}`;
+
+      document.getElementById('checklistContainer').innerHTML = CHECKLIST_GROUPS.map(g => `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5">
+          <h3 class="text-sm font-extrabold text-slate-900 pb-1 border-b border-slate-100">${g.group}</h3>
+          <div class="space-y-1.5">
+            ${g.items.map(item => {
+              const isDone = !!state.checked[item.id];
+              return `
+                <label class="flex items-start gap-3 p-2.5 rounded-xl cursor-pointer ${isDone ? 'bg-ocean-50/60' : 'hover:bg-slate-50'}">
+                  <input type="checkbox" data-id="${item.id}" ${isDone ? 'checked' : ''} class="chk-input mt-0.5 w-4 h-4 rounded accent-teal-700 shrink-0" />
+                  <span class="text-xs sm:text-sm leading-relaxed ${isDone ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${item.text}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.chk-input').forEach(inp => inp.addEventListener('change', () => {
+        state.checked[inp.dataset.id] = inp.checked;
+        saveState(); renderChecklist();
+      }));
+    }
+    document.getElementById('resetChecklistBtn').addEventListener('click', () => {
+      state.checked = {}; saveState(); renderChecklist(); showToast('체크리스트를 초기화했습니다.');
+    });
+
+    // ===== 11. MODERN LARGE-TEXT SENIOR MODE (부모님용 큰글씨) =====
+    function applySeniorModeUI() {
+      const isSenior = !!state.seniorMode;
+      document.getElementById('mainNav').classList.toggle('hidden', isSenior);
+      document.getElementById('normalMain').classList.toggle('hidden', isSenior);
+      document.getElementById('seniorView').classList.toggle('hidden', !isSenior);
+      const toggleBtn = document.getElementById('seniorModeToggleBtn');
+      if (isSenior) {
+        toggleBtn.textContent = '🔍 기본 화면';
+        toggleBtn.className = 'px-3.5 py-2 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white text-sm font-extrabold shadow-sm transition-colors';
+        renderSeniorContent();
+      } else {
+        toggleBtn.textContent = '👴 큰글씨';
+        toggleBtn.className = 'px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('seniorModeToggleBtn').addEventListener('click', () => {
+      state.seniorMode = !state.seniorMode;
+      saveState();
+      applySeniorModeUI();
+    });
+
+    document.querySelectorAll('.senior-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.seniorTab = btn.dataset.stab;
+        renderSeniorContent();
+      });
+    });
+
+    function renderSeniorContent() {
+      document.querySelectorAll('.senior-tab-btn').forEach(btn => {
+        const active = btn.dataset.stab === state.seniorTab;
+        btn.className = `senior-tab-btn py-3.5 px-3 rounded-2xl text-base font-extrabold shadow-sm transition-all ${active ? 'bg-ocean-700 text-white ring-2 ring-ocean-200' : 'bg-white text-slate-800 border border-slate-200 hover:bg-slate-50'}`;
+      });
+
+      const wrap = document.getElementById('seniorContent');
+      const r = state.rate || 5.07;
+
+      if (state.seniorTab === 'days') {
+        const day = state.activeDay;
+        const meta = DAY_MAPS[day];
+        const stops = (state.plan[day] || []).map(getPlace).filter(Boolean);
+        wrap.innerHTML = `
+          <div class="grid grid-cols-3 gap-2">
+            ${Object.keys(DAY_MAPS).map(d => {
+              const dn = Number(d);
+              const active = dn === day;
+              return `<button type="button" data-sday="${dn}" class="sday-btn py-3 px-2 rounded-2xl text-base font-extrabold transition-all ${active ? 'bg-sunset-600 text-white shadow-md' : 'bg-white text-slate-800 border border-slate-200'}">
+                <div>${dn}일차</div>
+                <div class="text-xs font-semibold opacity-90">${DAY_MAPS[dn].label.split(' · ')[1]}</div>
+              </button>`;
+            }).join('')}
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-2">
+            <div class="text-sm font-bold text-sunset-600">${meta.label}</div>
+            <h3 class="text-xl font-extrabold text-slate-900">${meta.theme}</h3>
+            <div class="text-base font-bold text-ocean-800 bg-ocean-50 rounded-2xl px-4 py-2.5">🛏️ 오늘 숙소: ${meta.stay}</div>
+          </div>
+
+          <div class="space-y-3">
+            ${stops.map((p, idx) => `
+              <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-2.5">
+                <div class="flex items-start gap-3">
+                  <span class="w-9 h-9 rounded-full bg-sunset-600 text-white text-lg font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-sm font-bold text-ocean-700">${p.cat} · ${p.region}</div>
+                    <h4 class="text-xl font-extrabold text-slate-900 leading-snug">${p.name.split(' (')[0]}</h4>
+                  </div>
+                </div>
+                <div class="text-base text-slate-700 font-semibold">🕒 ${p.hours || '운영시간 현지 확인'}</div>
+                ${p.familyFit ? `<div class="text-base text-slate-800 bg-slate-50 rounded-2xl p-3.5 leading-relaxed">${p.familyFit}</div>` : ''}
+                <a href="${p.mapUrl ? p.mapUrl : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + ' Phu Quoc')}`}" target="_blank" rel="noopener" class="block w-full text-center py-3 rounded-2xl bg-ocean-50 hover:bg-ocean-100 text-ocean-800 text-base font-extrabold border border-ocean-200">📍 구글 지도에서 위치 보기</a>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        wrap.querySelectorAll('.sday-btn').forEach(b => b.addEventListener('click', () => {
+          state.activeDay = Number(b.dataset.sday);
+          renderSeniorContent();
+          renderPlanner();
+        }));
+      } else if (state.seniorTab === 'flight') {
+        wrap.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 border-2 border-ocean-600 shadow-sm space-y-4">
+            <div class="inline-block px-3 py-1 rounded-full bg-ocean-100 text-ocean-900 text-sm font-extrabold">✈️ 부모님 타시는 비행기 (부산팀 6명)</div>
+            <h3 class="text-2xl font-extrabold text-slate-900">이스타항공 (김해 ↔ 푸꾸옥)</h3>
+            <div class="space-y-3 text-lg">
+              <div class="p-4 rounded-2xl bg-slate-50">
+                <div class="text-sm font-bold text-ocean-700">가는 편 · ZE981</div>
+                <div class="font-extrabold text-slate-900 mt-1">2월 14일(일) 저녁 7시 35분 김해 출발</div>
+                <div class="text-base text-slate-600">밤 11시 30분 푸꾸옥 도착 (5시간 55분)</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-sunset-50">
+                <div class="text-sm font-bold text-sunset-700">오는 편 · ZE982</div>
+                <div class="font-extrabold text-slate-900 mt-1">2월 20일(토) 새벽 0시 30분 출발</div>
+                <div class="text-base text-slate-600">아침 7시 50분 김해 도착 (5시간 20분)</div>
+              </div>
+            </div>
+            <div class="text-base font-bold text-slate-700">예약번호: <span class="text-ocean-800 text-lg">HDBNPH</span></div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="text-xl font-extrabold text-slate-900">🏨 묵으실 숙소 (총 5박)</h3>
+            <div class="space-y-3">
+              <div class="p-4 rounded-2xl bg-slate-50 space-y-1">
+                <div class="text-sm font-bold text-ocean-700">1일차 · 2/14(일) 1박</div>
+                <div class="text-lg font-extrabold text-slate-900">소나시 아라 호텔</div>
+                <div class="text-base text-slate-600">트윈룸 5개 (2인 1실) · 도착 당일 숙면</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 space-y-1">
+                <div class="text-sm font-bold text-ocean-700">2~3일차 · 2/15(월)~17(수) 2박</div>
+                <div class="text-lg font-extrabold text-slate-900">루나 솔 선셋 아파트</div>
+                <div class="text-base text-slate-600">오션뷰 발코니 · 방에서 불꽃놀이 감상</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1">
+                <div class="text-sm font-bold text-emerald-800">4~5일차 · 2/17(수)~19(금) 2박</div>
+                <div class="text-lg font-extrabold text-slate-900">뉴월드 리조트 4베드 풀빌라</div>
+                <div class="text-base text-slate-700">온 가족 10명 독채 풀빌라 · <strong>아침 뷔페 07:00~10:00 포함</strong></div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.seniorTab === 'food') {
+        const quickAmounts = [50000, 100000, 200000, 500000, 1000000];
+        wrap.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="text-xl font-extrabold text-slate-900">💵 베트남 돈 쉽게 보기 (100동 ≈ ${r}원)</h3>
+            <p class="text-base text-slate-600">베트남 돈에서 <strong>뒤에 0을 하나 빼고 반으로 나누면</strong> 대략 원화입니다!</p>
+            <div class="grid grid-cols-1 gap-2.5">
+              ${quickAmounts.map(v => `
+                <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200">
+                  <span class="text-lg font-extrabold text-slate-900">${(v/10000).toLocaleString()}만 동</span>
+                  <span class="text-xl font-extrabold text-sunset-600">약 ${Math.round((v/100)*r).toLocaleString()}원</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-3">
+            <h3 class="text-xl font-extrabold text-slate-900">🎆 꼭 볼 공연 & 케이블카 시간</h3>
+            <div class="p-4 rounded-2xl bg-amber-50 space-y-1">
+              <div class="text-lg font-extrabold text-slate-900">심포니 오브 더 씨 (2/15 월)</div>
+              <div class="text-base text-slate-700">저녁 7시 30분 ~ 8시 5분 (선셋타운 앞바다)</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-ocean-50 space-y-1">
+              <div class="text-lg font-extrabold text-slate-900">혼똔섬 해상 케이블카 (2/16 화)</div>
+              <div class="text-base text-slate-700">오전 9시 30분 탑승 · 오후 4시 귀환 (낮 11:30~13:30 휴식)</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-rose-50 space-y-1">
+              <div class="text-lg font-extrabold text-slate-900">키스 오브 더 씨 쇼 (2/18 목)</div>
+              <div class="text-base text-slate-700">밤 9시 ~ 9시 30분 (불꽃놀이 피날레 포함)</div>
+            </div>
+          </div>
+        `;
+      } else {
+        wrap.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 border-2 border-sunset-500 shadow-sm space-y-3">
+            <h3 class="text-xl font-extrabold text-slate-900">📞 바로 전화하기</h3>
+            <a href="tel:010-3587-0738" class="flex items-center justify-between p-4 rounded-2xl bg-sunset-600 text-white shadow-md">
+              <div>
+                <div class="text-sm font-bold opacity-90">우리 가족 총괄 가이드</div>
+                <div class="text-xl font-extrabold">아들 (오정준) 전화 걸기</div>
+              </div>
+              <span class="text-2xl">📱</span>
+            </a>
+            <a href="tel:+82-2-3210-0404" class="flex items-center justify-between p-4 rounded-2xl bg-slate-900 text-white">
+              <div>
+                <div class="text-sm font-bold opacity-80">24시간 외교부 영사콜센터</div>
+                <div class="text-lg font-extrabold">+82-2-3210-0404</div>
+              </div>
+              <span class="text-2xl">🆘</span>
+            </a>
+            <div class="p-4 rounded-2xl bg-slate-50 text-base font-bold text-slate-800">
+              베트남 긴급신고: 경찰 113 · 소방 114 · 구급 115
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-3">
+            <h3 class="text-xl font-extrabold text-slate-900">💡 핵심 체크 4가지</h3>
+            <div class="grid grid-cols-1 gap-2.5 text-lg text-slate-900">
+              <div class="p-4 rounded-2xl bg-slate-50 flex items-center justify-between"><span class="font-extrabold text-ocean-800">🕒 시차</span><span class="font-bold">한국보다 2시간 느림</span></div>
+              <div class="p-4 rounded-2xl bg-slate-50 flex items-center justify-between"><span class="font-extrabold text-ocean-800">🔌 전기</span><span class="font-bold">한국 220V 그대로</span></div>
+              <div class="p-4 rounded-2xl bg-slate-50 flex items-center justify-between"><span class="font-extrabold text-ocean-800">💊 물·약</span><span class="font-bold">생수만 · 복용약 기내</span></div>
+              <div class="p-4 rounded-2xl bg-slate-50 flex items-center justify-between"><span class="font-extrabold text-ocean-800">☀️ 옷차림</span><span class="font-bold">30℃ 여름옷 + 얇은 겉옷</span></div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // ===== 11B. CARD NEWS HOME (전체일정 · 1~6일차 · 꿀팁 슬라이드) =====
+    let cardIndex = 0; // 0: 전체 요약, 1~6: Day 1~6, 7: 핵심 꿀팁
+    const CARD_LABELS = ['전체 요약', '1일차', '2일차', '3일차', '4일차', '5일차', '6일차', '꿀팁·체크'];
+
+    function goCard(idx) {
+      cardIndex = (idx + CARD_LABELS.length) % CARD_LABELS.length;
+      renderCardNews();
+    }
+
+    function openGmapsForDay(dayNum) {
+      const ids = state.plan[dayNum] || [];
+      const stops = ids.map(getPlace).filter(Boolean);
+      if (!stops.length) { showToast('등록된 장소가 없습니다.'); return; }
+      const parts = stops.map(p => (p.lat && p.lng) ? `${p.lat},${p.lng}` : encodeURIComponent(`${p.name} Phu Quoc`));
+      window.open(`https://www.google.com/maps/dir/${parts.join('/')}`, '_blank', 'noopener');
+    }
+
+    function renderCardNews() {
+      const chipsEl = document.getElementById('cardNewsChips');
+      const dotsEl = document.getElementById('cardNewsDots');
+      const counterEl = document.getElementById('cardNewsCounter');
+      const bodyEl = document.getElementById('cardNewsContent');
+      if (!chipsEl || !bodyEl) return;
+
+      counterEl.textContent = `${cardIndex + 1} / ${CARD_LABELS.length}`;
+
+      chipsEl.innerHTML = CARD_LABELS.map((lbl, i) => `
+        <button type="button" data-cidx="${i}" class="cn-chip px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-colors ${i === cardIndex ? 'bg-sunset-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${lbl}</button>
+      `).join('');
+      chipsEl.querySelectorAll('.cn-chip').forEach(b => b.addEventListener('click', () => goCard(Number(b.dataset.cidx))));
+
+      dotsEl.innerHTML = CARD_LABELS.map((_, i) => `
+        <button type="button" data-cidx="${i}" aria-label="${i + 1}번 카드" class="cn-dot h-2 rounded-full transition-all ${i === cardIndex ? 'w-6 bg-ocean-700' : 'w-2 bg-slate-300 hover:bg-slate-400'}"></button>
+      `).join('');
+      dotsEl.querySelectorAll('.cn-dot').forEach(b => b.addEventListener('click', () => goCard(Number(b.dataset.cidx))));
+
+      const bannerSrc = (document.getElementById('heroBannerImg') && document.getElementById('heroBannerImg').src) || 'assets/banner.jpg';
+
+      if (cardIndex === 0) {
+        // Card 0: 전체 일정 한눈에 보기
+        bodyEl.innerHTML = `
+          <div class="relative bg-[#e8f4f2]">
+            <img src="${bannerSrc}" alt="망고패밀리가 떴다 시즌4 푸꾸옥 남부" class="w-full aspect-[16/9] object-cover block" />
+          </div>
+          <div class="p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-sunset-500 text-white text-xs font-extrabold">CARD 01 · 전체 일정 요약</span>
+              <span class="text-xs font-bold text-ocean-700">10인 3대 가족 · 5박 7일</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500 font-semibold">항공 확정</div>
+                <div class="text-sm font-extrabold text-slate-900">545만</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[11px] text-slate-500 font-semibold">숙소 3곳</div>
+                <div class="text-sm font-extrabold text-slate-900">280만</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div class="text-[11px] text-emerald-700 font-semibold">잔여 예산</div>
+                <div class="text-sm font-extrabold text-emerald-800">168만</div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              ${[1,2,3,4,5,6].map(d => {
+                const m = DAY_MAPS[d];
+                const cnt = (state.plan[d] || []).length;
+                return `
+                  <button type="button" data-jump-day="${d}" class="cn-jump-day w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-ocean-50 border border-slate-200 hover:border-ocean-300 flex items-center justify-between gap-2 transition-colors">
+                    <div class="min-w-0">
+                      <span class="text-xs font-extrabold text-sunset-600 mr-1.5">${m.label}</span>
+                      <span class="text-xs sm:text-sm font-bold text-slate-900">${m.theme}</span>
+                    </div>
+                    <span class="text-[11px] font-bold text-ocean-700 shrink-0">${cnt}곳 ▸</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" id="cnGoBookingsBtn" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">🏨 숙소·항공 상세</button>
+              <button type="button" id="cnGoSeniorBtn" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">👴 부모님 큰글씨</button>
+            </div>
+          </div>
+        `;
+        bodyEl.querySelectorAll('.cn-jump-day').forEach(b => b.addEventListener('click', () => goCard(Number(b.dataset.jumpDay))));
+        const bkBtn = document.getElementById('cnGoBookingsBtn');
+        if (bkBtn) bkBtn.addEventListener('click', () => setTab('bookings'));
+        const srBtn = document.getElementById('cnGoSeniorBtn');
+        if (srBtn) srBtn.addEventListener('click', () => { state.seniorMode = true; saveState(); applySeniorModeUI(); });
+      } else if (cardIndex >= 1 && cardIndex <= 6) {
+        // Cards 1~6: 일차별 카드뉴스
+        const d = cardIndex;
+        const m = DAY_MAPS[d];
+        const stops = (state.plan[d] || []).map(getPlace).filter(Boolean);
+        bodyEl.innerHTML = `
+          <div class="relative bg-[#dcefed]">
+            <img src="${m.img}" alt="${m.label} 일러스트 지도" class="w-full aspect-[16/9] object-cover block" />
+            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+              <span class="px-3 py-1 rounded-full bg-sunset-600 text-white text-xs font-extrabold shadow">${m.label}</span>
+              <span class="px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-xs font-bold backdrop-blur">🛏️ ${m.stay}</span>
+            </div>
+          </div>
+          <div class="p-5 sm:p-6 space-y-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${m.theme}</h2>
+              <p class="text-xs text-slate-500 mt-0.5">총 ${stops.length}개 경유지 · 동선 순서대로 정리</p>
+            </div>
+
+            <div class="space-y-2">
+              ${stops.map((p, idx) => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2.5">
+                  <span class="w-6 h-6 rounded-full bg-ocean-700 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                  <div class="min-w-0 flex-1 space-y-0.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-sm font-extrabold text-slate-900">${p.name.split(' (')[0]}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold text-slate-600">${p.cat}</span>
+                      ${p.rating ? `<span class="text-[11px] font-extrabold text-amber-600">★${p.rating}</span>` : ''}
+                    </div>
+                    <div class="text-[11px] text-slate-600 font-semibold">🕒 ${p.hours || '운영시간 현지 확인'}</div>
+                    ${p.tip ? `<div class="text-[11px] text-ocean-800">• ${p.tip}</div>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" id="cnOpenPlannerBtn" class="py-2.5 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white text-xs font-extrabold shadow-sm">🗺️ 지도 확대·편집</button>
+              <button type="button" id="cnOpenGmapsBtn" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm">🧭 구글지도 경로</button>
+            </div>
+          </div>
+        `;
+        const plBtn = document.getElementById('cnOpenPlannerBtn');
+        if (plBtn) plBtn.addEventListener('click', () => {
+          state.activeDay = d;
+          setTab('planner');
+          renderPlanner();
+        });
+        const gmBtn = document.getElementById('cnOpenGmapsBtn');
+        if (gmBtn) gmBtn.addEventListener('click', () => openGmapsForDay(d));
+      } else {
+        // Card 7: 출발 전 핵심 꿀팁 & 비상연락처
+        bodyEl.innerHTML = `
+          <div class="p-6 bg-gradient-to-br from-slate-900 via-ocean-900 to-ocean-800 text-white space-y-1.5">
+            <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-extrabold">CARD 08 · 출발 전 핵심 요약</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold pt-1">꼭 챙길 4가지 & 바로가기</h2>
+          </div>
+          <div class="p-5 sm:p-6 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
+                <div class="font-extrabold text-amber-950">📢 입국 (2026.06 PAI)</div>
+                <div class="text-amber-900">• 45일 무비자 (~28.03.14)</div>
+                <div class="text-amber-900">• 출발 72h 전 PAI QR 캡처</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-ocean-50 border border-ocean-200 space-y-1">
+                <div class="font-extrabold text-ocean-950">💵 환율 · 시차 · 전기</div>
+                <div class="text-ocean-900">• 100동 ≈ ${state.rate}원 (10만동 ≈ ${Math.round(1000 * state.rate).toLocaleString()}원)</div>
+                <div class="text-ocean-900">• 한국 -2시간 · 220V 그대로</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-1">
+                <div class="font-extrabold text-rose-950">🎆 공연 휴무 주의</div>
+                <div class="text-rose-900">• 키스오브더씨: 화요일 휴무</div>
+                <div class="text-rose-900">• 케이블카: 11:30~13:30 휴식</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                <div class="font-extrabold text-slate-900">📞 비상 연락처</div>
+                <div class="text-slate-700">• 가이드(오정준): 010-3587-0738</div>
+                <div class="text-slate-700">• 영사콜: +82-2-3210-0404</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2">
+              <button type="button" id="cnGoCheckBtn" class="py-2.5 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white text-xs font-extrabold">✅ 체크리스트 열기</button>
+              <button type="button" id="cnGoDiningBtn" class="py-2.5 rounded-xl bg-sunset-600 hover:bg-sunset-700 text-white text-xs font-extrabold">🍽️ 맛집 메뉴 선택</button>
+            </div>
+          </div>
+        `;
+        const ckBtn = document.getElementById('cnGoCheckBtn');
+        if (ckBtn) ckBtn.addEventListener('click', () => setTab('checklist'));
+        const dnBtn = document.getElementById('cnGoDiningBtn');
+        if (dnBtn) dnBtn.addEventListener('click', () => setTab('dining'));
+      }
+    }
+
+    document.getElementById('cardPrevBtn').addEventListener('click', () => goCard(cardIndex - 1));
+    document.getElementById('cardNextBtn').addEventListener('click', () => goCard(cardIndex + 1));
+
+    // Touch swipe for Card News
+    let cnTouchStartX = 0;
+    const cnVp = document.getElementById('cardNewsViewport');
+    cnVp.addEventListener('touchstart', e => { cnTouchStartX = e.changedTouches[0].clientX; }, { passive: true });
+    cnVp.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - cnTouchStartX;
+      if (Math.abs(dx) > 45) goCard(dx < 0 ? cardIndex + 1 : cardIndex - 1);
+    }, { passive: true });
+
+    // Keyboard Left/Right arrows when Card News tab is active
+    document.addEventListener('keydown', e => {
+      const panel = document.getElementById('panel-cards');
+      if (!panel || !panel.classList.contains('active') || state.seniorMode) return;
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (e.key === 'ArrowRight') goCard(cardIndex + 1);
+      else if (e.key === 'ArrowLeft') goCard(cardIndex - 1);
+    });
+
+    // ===== INIT =====
+    loadState();
+    rateInput.value = state.rate;
+    updateDDay();
+    renderPlanner();
+    renderBookings();
+    renderDining();
+    renderShopping();
+    renderMeds();
+    renderContacts();
+    renderChecklist();
+    applySeniorModeUI();
+
+    // ===== 12. HYBRID DATA.JSON SYNC (GitHub Pages + Google Sheet Actions) & OFFLINE SW =====
+    (function hydrateHostedData() {
+      try {
+        if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+        fetch('./data.json?t=' + Date.now())
+          .then(res => res.ok ? res.json() : null)
+          .then(data => {
+            if (!data) return;
+            if (data.config && data.config.bannerImage) {
+              const imgEl = document.getElementById('heroBannerImg');
+              if (imgEl && !imgEl.src.startsWith('data:')) imgEl.src = data.config.bannerImage;
+            }
+            if (data.rate && !localStorage.getItem('mango_s4_planner_v4')) {
+              state.rate = Number(data.rate) || state.rate;
+              rateInput.value = state.rate;
+            }
+            if (data.dayThemes) {
+              Object.keys(data.dayThemes).forEach(k => {
+                const dn = Number(k);
+                if (DAY_MAPS[dn] && data.dayThemes[k]) DAY_MAPS[dn].theme = data.dayThemes[k];
+              });
+            }
+            if (data.syncedAt) {
+              const badge = document.getElementById('syncStatusBadge');
+              if (badge) badge.textContent = '● 시트 동기화: ' + data.syncedAt;
+            }
+            renderPlanner();
+            if (state.seniorMode) renderSeniorContent();
+          })
+          .catch(() => {});
+        if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>
