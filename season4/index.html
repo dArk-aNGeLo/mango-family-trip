@@ -533,12 +533,12 @@
   <script>
     // ===== 1. UNIFIED ILLUSTRATED MAP IMAGES (Embedded via build step) =====
     const DAY_MAPS = {
-      1: { img: "assets/map_day1.jpg", label: "Day 1 · 2/14(일)", theme: "공항 → 소나시 아라호텔 (심야 도착)", stay: "소나시 아라 호텔 (1박)" },
-      2: { img: "assets/map_day2.jpg", label: "Day 2 · 2/15(월)", theme: "소나시 → 내륙 농장 → 선셋타운", stay: "루나 솔 선셋 아파트 (1/2박)" },
-      3: { img: "assets/map_day3.jpg", label: "Day 3 · 2/16(화)", theme: "선셋타운 ↔ 혼똔섬 & 키스브릿지", stay: "루나 솔 선셋 아파트 (2/2박)" },
-      4: { img: "assets/map_day4.jpg", label: "Day 4 · 2/17(수)", theme: "선셋타운 → 켐비치 뉴월드 풀빌라", stay: "뉴월드 리조트 (1/2박)" },
-      5: { img: "assets/map_day5.jpg", label: "Day 5 · 2/18(목)", theme: "켐비치 호캉스 ↔ 선셋타운 씨엘로·쇼", stay: "뉴월드 리조트 (2/2박)" },
-      6: { img: "assets/map_day6.jpg", label: "Day 6 · 2/19(금)", theme: "뉴월드 → 여행자거리 → 공항 출국", stay: "기내 숙박 (2/20 아침 귀국)" }
+      1: { img: "assets/map_day1.jpg", label: "Day 1 · 2/14(일)", theme: "시즌4 시작, 푸꾸옥 입성", stay: "소나시 아라 호텔 (1박)" },
+      2: { img: "assets/map_day2.jpg", label: "Day 2 · 2/15(월)", theme: "중부에서 남부선셋타운으로, 렌트카 투어", stay: "루나 솔 선셋 아파트 (1/2박)" },
+      3: { img: "assets/map_day3.jpg", label: "Day 3 · 2/16(화)", theme: "혼똔섬 테마파크, 선셋타운 키스브릿지", stay: "루나 솔 선셋 아파트 (2/2박)" },
+      4: { img: "assets/map_day4.jpg", label: "Day 4 · 2/17(수)", theme: "풀빌라 입성, 호캉스 시작", stay: "뉴월드 리조트 (1/2박)" },
+      5: { img: "assets/map_day5.jpg", label: "Day 5 · 2/18(목)", theme: "호캉스, 그리고 키스오브더씨 쇼", stay: "뉴월드 리조트 (2/2박)" },
+      6: { img: "assets/map_day6.jpg", label: "Day 6 · 2/19(금)", theme: "호캉스, 여행의 마무리와 귀국", stay: "기내 숙박 (2/20 아침 귀국)" }
     };
 
     // ===== 2. GROUNDED PLACES CATALOG (Real Google Maps 4.1~4.9★ ratings, reviews, hours, cons, menus, lat/lng) =====
@@ -2481,116 +2481,155 @@
         // Cards 1~6: 시간대별 카드뉴스 (오전·식사·오후·야간 구분 + 큰글씨 + 개조식 1줄)
         const d = cardIndex;
         const m = DAY_MAPS[d];
+        const CN_ICONS = {
+          flight: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>`,
+          van: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>`,
+          cablecar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M3 7l18-4"/><path d="M12 5v4"/><rect x="5" y="9" width="14" height="10" rx="3"/><path d="M9 9v10"/><path d="M15 9v10"/><path d="M5 14h14"/></svg>`,
+          stay: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>`,
+          activity: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><circle cx="12" cy="12" r="9"/><path d="m14.31 8 5.74 9.94"/><path d="M9.69 8h11.48"/><path d="m7.38 12 5.74-9.94"/><path d="M9.69 16 3.95 6.06"/><path d="M14.31 16H2.83"/><path d="m16.62 12-5.74 9.94"/></svg>`,
+          spa: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M12 3c2.5 3.5 3.5 6.5 3.5 9a3.5 3.5 0 1 1-7 0c0-2.5 1-5.5 3.5-9z"/><path d="M5 12c-1.5 2-2 4-1 5.5s3 2 5 1"/><path d="M19 12c1.5 2 2 4 1 5.5s-3 2-5 1"/></svg>`,
+          show: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="m16.24 7.76 2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg>`,
+          shop: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+          meal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>`
+        };
+
+        const PICTO_STYLE = {
+          flight:   { label: '항공 이동', icon: CN_ICONS.flight,   wrap: 'bg-sky-50/80 border-sky-200 border-l-4 border-l-sky-500',       iconBox: 'bg-sky-500 text-white',     pill: 'bg-sky-100 text-sky-900 border-sky-200' },
+          van:      { label: '차량 이동', icon: CN_ICONS.van,      wrap: 'bg-slate-100/90 border-slate-300 border-l-4 border-l-slate-700',  iconBox: 'bg-slate-700 text-white',   pill: 'bg-slate-200 text-slate-900 border-slate-300' },
+          cablecar: { label: '케이블카',  icon: CN_ICONS.cablecar, wrap: 'bg-slate-100/90 border-slate-300 border-l-4 border-l-slate-700',  iconBox: 'bg-slate-700 text-white',   pill: 'bg-slate-200 text-slate-900 border-slate-300' },
+          stay:     { label: '숙박',      icon: CN_ICONS.stay,     wrap: 'bg-violet-50/80 border-violet-200 border-l-4 border-l-violet-500', iconBox: 'bg-violet-600 text-white', pill: 'bg-violet-100 text-violet-900 border-violet-200' },
+          activity: { label: '액티비티',  icon: CN_ICONS.activity, wrap: 'bg-emerald-50/80 border-emerald-200 border-l-4 border-l-emerald-500', iconBox: 'bg-emerald-600 text-white', pill: 'bg-emerald-100 text-emerald-900 border-emerald-200' },
+          spa:      { label: '스파·힐링', icon: CN_ICONS.spa,      wrap: 'bg-emerald-50/80 border-emerald-200 border-l-4 border-l-emerald-500', iconBox: 'bg-emerald-600 text-white', pill: 'bg-emerald-100 text-emerald-900 border-emerald-200' },
+          show:     { label: '야간 쇼',   icon: CN_ICONS.show,     wrap: 'bg-rose-50/80 border-rose-200 border-l-4 border-l-rose-500',    iconBox: 'bg-rose-600 text-white',    pill: 'bg-rose-100 text-rose-900 border-rose-200' },
+          shop:     { label: '쇼핑',      icon: CN_ICONS.shop,     wrap: 'bg-emerald-50/80 border-emerald-200 border-l-4 border-l-emerald-500', iconBox: 'bg-emerald-600 text-white', pill: 'bg-emerald-100 text-emerald-900 border-emerald-200' },
+          meal:     { label: '식사',      icon: CN_ICONS.meal,     wrap: 'bg-amber-50/80 border-amber-200 border-l-4 border-l-amber-500', iconBox: 'bg-amber-500 text-white',   pill: 'bg-amber-100 text-amber-900 border-amber-200' }
+        };
+
         const CARD_SCHEDULES = {
           1: [
             { slot: '오후', type: 'pm', items: [
-              { title: '부산·인천 공항 출발', sub: '서울팀 18:00 인천(제주) · 부산팀 19:35 김해(이스타)' }
+              { kind: 'flight', title: '부산·인천 공항 출발', sub: '서울팀 18:00 인천(제주) · 부산팀 19:35 김해(이스타)' }
             ]},
             { slot: '저녁식사', type: 'meal', items: [
-              { title: '공항 식사', sub: '출국 수속 후 각 공항에서 여유롭게 식사' }
+              { kind: 'meal', title: '공항 식사', sub: '출국 수속 후 각 공항에서 여유롭게 식사' }
             ]},
             { slot: '야간', type: 'night', items: [
-              { title: '푸꾸옥 도착 & 16인승 단독 픽업', sub: '서울팀 22:15 · 부산팀 23:30 도착 후 호텔 이동' },
-              { title: '소나시 아라 호텔 체크인', sub: '트윈 4실 + 더블 1실(총 5실) 배정 후 숙면' }
+              { kind: 'flight', title: '푸꾸옥 공항 도착', sub: '서울팀 22:15 · 부산팀 23:30 도착 후 수하물 수령·합류' },
+              { kind: 'van', title: '16인승 단독 픽업 → 소나시 이동', sub: '공항 출구 기사 미팅 후 약 10분 이동' },
+              { kind: 'stay', title: '소나시 아라 호텔 체크인', sub: '트윈 4실 + 더블 1실(총 5실) 배정 후 숙면' }
             ]}
           ],
           2: [
             { slot: '오전', type: 'am', items: [
-              { title: '더 노블 이발소 & 스파', sub: '세안·귀청소·전신 마사지 90분 힐링 (8세 미만 귀청소 제외)' },
-              { title: '소나시 킹콩마트 1차 장보기', sub: '생수·간식·망고·맥주 구매 및 현지 환전' }
+              { kind: 'spa', title: '더 노블 이발소 & 스파', sub: '세안·귀청소·전신 마사지 90분 힐링 (8세 미만 귀청소 제외)' },
+              { kind: 'shop', title: '소나시 킹콩마트 1차 장보기', sub: '생수·간식·망고·맥주 구매 및 현지 환전' }
             ]},
             { slot: '아침 겸 점심식사', type: 'meal', items: [
-              { title: '오케이비스트로 · 나항센 · 껌디디', sub: '소나시 인근 3곳 후보 중 현장 선택' }
+              { kind: 'meal', title: '오케이비스트로 · 나항센 · 껌디디', sub: '소나시 인근 3곳 후보 중 현장 선택' }
             ]},
             { slot: '오후', type: 'pm', items: [
-              { title: '렌트카 (16인승 단독)', sub: '기사 포함 4시간 투어 시작 (소나시 → 남부 이동)' },
-              { title: '침향마을 (Đảo Yến)', sub: '고급 천연 향목 침향숲 산책·침향차 시음·팔찌/오일 구경' },
-              { title: '벌꿀농장 (Mật Ong Rừng)', sub: '살아있는 벌통·여왕벌 관찰·천연 야생꿀 무료 시식' },
-              { title: '숙소 체크인 (루나 솔 선셋 아파트)', sub: '오션뷰 발코니 2베드룸 2실 입실' },
-              { title: '선셋타운 버기투어', sub: '버기카 타고 지중해풍 골목·노을 포토존 가족 촬영' }
+              { kind: 'van', title: '렌트카 (16인승 단독 · 4시간)', sub: '소나시 출발 → 침향마을 → 벌꿀농장 → 선셋타운 이동' },
+              { kind: 'activity', title: '침향마을 (Đảo Yến)', sub: '고급 천연 향목 침향숲 산책·침향차 시음·팔찌/오일 구경' },
+              { kind: 'activity', title: '벌꿀농장 (Mật Ong Rừng)', sub: '살아있는 벌통·여왕벌 관찰·천연 야생꿀 무료 시식' },
+              { kind: 'stay', title: '숙소 체크인 (루나 솔 선셋 아파트)', sub: '오션뷰 발코니 2베드룸 2실 입실' },
+              { kind: 'activity', title: '선셋타운 버기투어', sub: '버기카 타고 지중해풍 골목·노을 포토존 가족 촬영' }
             ]},
-            { slot: '저녁식사', type: 'meal', empty: true },
+            { slot: '저녁식사', type: 'meal', items: [
+              { kind: 'meal', title: '선셋타운 · 야시장 저녁식사', sub: '투안 끼에우 2(해산물·그릴) 또는 야미 레스토랑·야시장 자유 선택' }
+            ]},
             { slot: '야간', type: 'night', items: [
-              { title: '부이페스트 야시장 구경', sub: '야시장 간식·기념품 구경 및 선셋타운 야경 산책' },
-              { title: '숙소 복귀 후 불꽃놀이 감상', sub: '루나 솔 오션뷰 발코니에서 여유롭게 감상' }
+              { kind: 'activity', title: '부이페스트 야시장 구경', sub: '야시장 간식·기념품 구경 및 선셋타운 야경 산책' },
+              { kind: 'show', title: '숙소 복귀 후 불꽃놀이 감상', sub: '루나 솔 오션뷰 발코니에서 여유롭게 감상' }
             ]}
           ],
           3: [
             { slot: '아침식사', type: 'meal', items: [
-              { title: '숙소 내 간편식', sub: '루나 솔 객실에서 가볍게 아침 식사 후 출발' }
+              { kind: 'meal', title: '숙소 내 간편식', sub: '루나 솔 객실에서 가볍게 아침 식사 후 출발' }
             ]},
             { slot: '오전', type: 'am', items: [
-              { title: '혼똔섬 해상 케이블카 (오픈런)', sub: '기네스북 세계 최장(약 7.9km) 바다 위 파노라마 탑승' },
-              { title: '썬월드 혼똔섬', sub: '아쿠아토피아 워터파크 & 엑조티카 놀이동산 즐기기' }
+              { kind: 'cablecar', title: '혼똔섬 해상 케이블카 (오픈런)', sub: '기네스북 세계 최장(약 7.9km) 바다 위 파노라마 탑승' },
+              { kind: 'activity', title: '썬월드 혼똔섬 워터파크', sub: '아쿠아토피아 워터파크 & 엑조티카 놀이동산 즐기기' }
             ]},
             { slot: '점심식사', type: 'meal', items: [
-              { title: '롯데리아 등', sub: '워터파크 내 간편식 이용' }
+              { kind: 'meal', title: '롯데리아 등', sub: '워터파크 내 간편식 이용' }
             ]},
             { slot: '오후', type: 'pm', items: [
-              { title: '썬월드 혼똔섬', sub: '워터슬라이드·유수풀·목재 롤러코스터 오후 즐기기' },
-              { title: '혼똔섬 해상 케이블카 (15:00)', sub: '오후 3시 케이블카 탑승 → 선셋타운 복귀' },
-              { title: '키스 브릿지 관람', sub: '다리 위 황혼 석양 산책 및 인생샷 (당일 티켓 무료)' }
+              { kind: 'activity', title: '썬월드 혼똔섬 오후 물놀이', sub: '워터슬라이드·유수풀·목재 롤러코스터 즐기기' },
+              { kind: 'cablecar', title: '혼똔섬 해상 케이블카 (15:00 복귀)', sub: '오후 3시 케이블카 탑승 → 선셋타운 복귀' },
+              { kind: 'activity', title: '키스 브릿지 관람', sub: '다리 위 황혼 석양 산책 및 인생샷 (당일 티켓 무료)' }
             ]},
             { slot: '저녁식사', type: 'meal', items: [
-              { title: '숙소 내 배달식사', sub: '물놀이 후 루나 솔 객실에서 온 가족 편하게 배달 식사' }
+              { kind: 'meal', title: '숙소 내 배달식사', sub: '물놀이 후 루나 솔 객실에서 온 가족 편하게 배달 식사' }
             ]},
             { slot: '야간', type: 'night', items: [
-              { title: '루프탑 불꽃놀이 감상', sub: '숙소 루프탑 수영장에서 야경·불꽃놀이 감상 (화요일 본공연 휴무)' }
+              { kind: 'show', title: '루프탑 불꽃놀이 감상', sub: '숙소 루프탑 수영장에서 야경·불꽃놀이 감상 (화요일 본공연 휴무)' }
             ]}
           ],
           4: [
             { slot: '오전', type: 'am', items: [
-              { title: '휴식 & 루나 솔 체크아웃', sub: '여유로운 오전 휴식 후 켐비치 뉴월드 리조트 이동' }
+              { kind: 'stay', title: '휴식 & 루나 솔 체크아웃', sub: '여유로운 오전 휴식 후 짐 정리' },
+              { kind: 'van', title: '선셋타운 → 켐비치 이동', sub: '그랩 7인승 2대 등으로 뉴월드 리조트 이동' }
             ]},
             { slot: '점심식사', type: 'meal', items: [
-              { title: '풀빌라 풀사이드바', sub: '뉴월드 리조트 풀사이드바에서 여유롭게 점심 식사' }
+              { kind: 'meal', title: '풀빌라 풀사이드바 (또는 켐비치/남부)', sub: '뉴월드 풀사이드바 점심 식사 (대안: DB 저장 식당 선택 가능)' }
             ]},
             { slot: '오후', type: 'pm', items: [
-              { title: '풀빌라 리조트 휴양 (뉴월드 4베드)', sub: '외부 이동 없이 독채 개인풀·공용 수영장·워터파크 온전한 휴양' }
+              { kind: 'stay', title: '풀빌라 리조트 입성 & 휴양 (뉴월드 4베드)', sub: '외부 이동 없이 독채 개인풀·공용 수영장·워터파크 온전한 휴양' }
             ]},
             { slot: '저녁식사', type: 'meal', items: [
-              { title: '배달음식', sub: '독채 풀빌라에서 온 가족 편하게 배달 식사' }
+              { kind: 'meal', title: '배달음식 또는 정문 앞 켐비치 식사', sub: '독채 풀빌라 배달 또는 꼼또따이깜 저녁 식사' }
             ]},
             { slot: '야간', type: 'night', items: [
-              { title: '풀빌라 야간 수영 & 가족 파티', sub: '독채 빌라에서 맥주·과일과 함께 여유로운 저녁' }
+              { kind: 'stay', title: '풀빌라 야간 수영 & 가족 파티', sub: '독채 빌라에서 맥주·과일과 함께 여유로운 저녁' }
             ]}
           ],
           5: [
             { slot: '오전', type: 'am', items: [
-              { title: '풀빌라 리조트 휴양', sub: '무료 조식(07:00~10:00) 후 켐비치·개인풀 종일 힐링' }
+              { kind: 'stay', title: '풀빌라 리조트 휴양', sub: '무료 조식(07:00~10:00) 후 켐비치·개인풀 종일 힐링' }
             ]},
-            { slot: '점심식사', type: 'meal', empty: true },
+            { slot: '점심식사', type: 'meal', items: [
+              { kind: 'meal', title: '켐비치 또는 리조트 내 점심', sub: '사이공하우스(뉴월드 정문 앞) 또는 풀사이드 간편식·카페' }
+            ]},
             { slot: '오후', type: 'pm', items: [
-              { title: '풀빌라 리조트 휴양 & 선셋타운 이동', sub: '오후 휴식 후 리조트 무료 셔틀버스 왕복 이용' }
+              { kind: 'stay', title: '풀빌라 리조트 휴양', sub: '오후 여유로운 휴식 및 외출 준비' },
+              { kind: 'van', title: '리조트 무료 셔틀 → 선셋타운 이동', sub: '17시경 리조트 무료 셔틀버스 탑승' }
             ]},
             { slot: '저녁식사', type: 'meal', items: [
-              { title: '라페스타 힐튼 씨엘로 (18:00 · 예약 ET2FRS)', sub: '17:55 전 도착(18:15 노쇼) · BBQ 3세트 + 단품 추가(힐튼 아너스 단품 할인)' }
+              { kind: 'meal', title: '라페스타 힐튼 씨엘로 (18:00 · 예약 ET2FRS)', sub: '17:55 전 도착(18:15 노쇼) · BBQ 3세트 + 단품 추가(아너스 할인)' }
             ]},
             { slot: '야간', type: 'night', items: [
-              { title: '심포니 오브 더 씨 해상쇼 관람', sub: '씨엘로 발코니 정면 명당 관람 (19:30~20:05)' },
-              { title: '키스 오브 더 씨 쇼 (선택 관람)', sub: '21:00~21:30 · 컨디션에 따라 관람 (피곤한 인원은 20:15 무료 셔틀 조기 복귀)' }
+              { kind: 'show', title: '심포니 오브 더 씨 해상쇼 관람', sub: '씨엘로 발코니 정면 명당 관람 (19:30~20:05)' },
+              { kind: 'show', title: '키스 오브 더 씨 쇼 (선택 관람)', sub: '21:00~21:30 · 컨디션에 따라 관람 (피곤한 인원은 20:15 무료 셔틀 조기 복귀)' }
             ]}
           ],
           6: [
             { slot: '오전', type: 'am', items: [
-              { title: '풀빌라 마지막 물놀이 & 체크아웃', sub: '무료 조식 후 12:00 체크아웃 및 로비 짐 보관' }
+              { kind: 'stay', title: '풀빌라 마지막 물놀이 & 체크아웃', sub: '무료 조식 후 12:00 체크아웃 및 로비 짐 보관' }
             ]},
-            { slot: '점심식사', type: 'meal', empty: true },
+            { slot: '점심식사', type: 'meal', items: [
+              { kind: 'meal', title: '리조트 체크아웃 후 점심', sub: '켐비치 인근 식당 또는 공용 수영장 이용 후 간단 식사' }
+            ]},
             { slot: '오후', type: 'pm', items: [
-              { title: '공용 수영장 → 여행자거리 쇼핑', sub: '공용 샤워실 환복 후 킹콩마트 마지막 기념품 쇼핑' }
+              { kind: 'stay', title: '리조트 공용 수영장 & 샤워실 이용', sub: '체크아웃 후에도 오후까지 무료 수영·환복 가능' },
+              { kind: 'van', title: '켐비치 → 여행자거리 이동', sub: '차량으로 중부 즈엉동 여행자거리 이동' },
+              { kind: 'shop', title: '킹콩마트 마지막 기념품 쇼핑', sub: '커피·망고젤리·후추 등 정찰제 쇼핑 및 수하물 패킹' }
             ]},
-            { slot: '저녁식사', type: 'meal', empty: true },
+            { slot: '저녁식사', type: 'meal', items: [
+              { kind: 'meal', title: '메오키친 (여행자거리 이른 저녁)', sub: '17:00 이른 방문 추천 · 반쎄오·쌀국수·볶음밥 (귀국 전 만찬)' }
+            ]},
             { slot: '야간', type: 'night', items: [
-              { title: '마무리 마사지 & 공항 출국', sub: '서울팀 23:15 · 부산팀 00:30 출발 (2/20 아침 귀국)' }
+              { kind: 'spa', title: '마무리 마사지 (90분)', sub: '출국 전 마지막 전신 마사지 & 짐 보관·샤워' },
+              { kind: 'van', title: '공항 이동', sub: '여행자거리 → 푸꾸옥 국제공항 이동 (약 15분)' },
+              { kind: 'flight', title: '푸꾸옥 공항 출국', sub: '서울팀 23:15 · 부산팀 00:30 출발 (2/20 아침 귀국)' }
             ]}
           ]
         };
 
         const slotStyle = (type) => {
-          if (type === 'am') return { icon: '☀️', badge: 'bg-sky-100 text-sky-900 border-sky-200', card: 'bg-slate-50 border-slate-200' };
-          if (type === 'pm') return { icon: '🌤️', badge: 'bg-orange-100 text-orange-900 border-orange-200', card: 'bg-slate-50 border-slate-200' };
-          if (type === 'night') return { icon: '🌙', badge: 'bg-indigo-100 text-indigo-900 border-indigo-200', card: 'bg-slate-50 border-slate-200' };
-          return { icon: '🍽️', badge: 'bg-amber-100 text-amber-900 border-amber-200', card: 'bg-amber-50/50 border-amber-200' };
+          if (type === 'am') return { icon: '☀️', badge: 'bg-sky-100 text-sky-900 border-sky-200', card: 'bg-white border-slate-200' };
+          if (type === 'pm') return { icon: '🌤️', badge: 'bg-orange-100 text-orange-900 border-orange-200', card: 'bg-white border-slate-200' };
+          if (type === 'night') return { icon: '🌙', badge: 'bg-indigo-100 text-indigo-900 border-indigo-200', card: 'bg-white border-slate-200' };
+          return { icon: '🍽️', badge: 'bg-amber-100 text-amber-900 border-amber-200', card: 'bg-amber-50/40 border-amber-200' };
         };
 
         const slots = CARD_SCHEDULES[d] || [];
@@ -2604,30 +2643,42 @@
           <div class="p-5 sm:p-6 space-y-4">
             <div class="space-y-1.5">
               <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">${m.theme}</h2>
-              <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-ocean-50 border border-ocean-200 text-sm sm:text-base font-extrabold text-ocean-900">🛏️ ${m.stay}</div>
+              <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-50 border border-violet-200 text-sm sm:text-base font-extrabold text-violet-900">🛏️ ${m.stay}</div>
             </div>
 
-            <div class="space-y-2.5">
+            <div class="flex flex-wrap gap-1.5 pb-1">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-100 text-sky-900 border border-sky-200 text-[11px] font-extrabold">✈️ 항공</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-200 text-slate-900 border border-slate-300 text-[11px] font-extrabold">🚐 차량·케이블카</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-violet-100 text-violet-900 border border-violet-200 text-[11px] font-extrabold">🏨 숙박</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-200 text-[11px] font-extrabold">🎡 액티비티·스파·쇼핑</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-100 text-rose-900 border border-rose-200 text-[11px] font-extrabold">🎆 쇼</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-extrabold">🍽️ 식사</span>
+            </div>
+
+            <div class="space-y-3">
               ${slots.map(s => {
                 const st = slotStyle(s.type);
-                if (s.empty) {
-                  return `
-                    <div class="px-4 py-3 rounded-2xl border border-dashed border-amber-300 bg-amber-50/40 flex items-center justify-between gap-2">
-                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-extrabold ${st.badge}">${st.icon} ${s.slot}</span>
-                      <span class="text-sm font-bold text-slate-400">미정 (추후 확정)</span>
-                    </div>
-                  `;
-                }
                 return `
-                  <div class="p-4 rounded-2xl border ${st.card} space-y-2.5">
+                  <div class="p-3.5 sm:p-4 rounded-2xl border ${st.card} space-y-2.5">
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-extrabold ${st.badge}">${st.icon} ${s.slot}</span>
                     <div class="space-y-2">
-                      ${s.items.map(it => `
-                        <div class="pl-1">
-                          <div class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">• ${it.title}</div>
-                          ${it.sub ? `<div class="text-xs sm:text-sm text-slate-600 font-medium pl-3.5 mt-0.5">${it.sub}</div>` : ''}
-                        </div>
-                      `).join('')}
+                      ${s.items.map(it => {
+                        const ps = PICTO_STYLE[it.kind] || PICTO_STYLE.activity;
+                        return `
+                          <div class="flex items-start gap-2.5 p-2.5 sm:p-3 rounded-xl border ${ps.wrap}">
+                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${ps.iconBox} flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+                              ${ps.icon}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                              <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 rounded border text-[10px] sm:text-[11px] font-extrabold ${ps.pill}">${ps.label}</span>
+                                <span class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${it.title}</span>
+                              </div>
+                              ${it.sub ? `<div class="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">${it.sub}</div>` : ''}
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
                     </div>
                   </div>
                 `;
