@@ -537,7 +537,7 @@
       2: { img: "assets/map_day2.jpg", label: "Day 2 · 2/15(월)", theme: "중부에서 남부선셋타운으로, 렌트카 투어", stay: "루나 솔 선셋 아파트 (1/2박)" },
       3: { img: "assets/map_day3.jpg", label: "Day 3 · 2/16(화)", theme: "혼똔섬 테마파크, 선셋타운 키스브릿지", stay: "루나 솔 선셋 아파트 (2/2박)" },
       4: { img: "assets/map_day4.jpg", label: "Day 4 · 2/17(수)", theme: "풀빌라 입성, 호캉스 시작", stay: "뉴월드 리조트 (1/2박)" },
-      5: { img: "assets/map_day5.jpg", label: "Day 5 · 2/18(목)", theme: "호캉스, 그리고 키스오브더씨 쇼", stay: "뉴월드 리조트 (2/2박)" },
+      5: { img: "assets/map_day5.jpg", label: "Day 5 · 2/18(목)", theme: "호캉스, 그리고 디너 파티 & 쇼 관람", stay: "뉴월드 리조트 (2/2박)" },
       6: { img: "assets/map_day6.jpg", label: "Day 6 · 2/19(금)", theme: "호캉스, 여행의 마무리와 귀국", stay: "기내 숙박 (2/20 아침 귀국)" }
     };
 
@@ -2566,6 +2566,9 @@
             ]}
           ],
           4: [
+            { slot: '아침식사', type: 'meal', items: [
+              { kind: 'meal', title: '숙소 내 간편식', sub: '루나 솔 객실에서 가볍게 아침 식사 후 체크아웃 준비' }
+            ]},
             { slot: '오전', type: 'am', items: [
               { kind: 'stay', title: '휴식 & 루나 솔 체크아웃', sub: '여유로운 오전 휴식 후 짐 정리' },
               { kind: 'van', title: '선셋타운 → 켐비치 이동', sub: '그랩 7인승 2대 등으로 뉴월드 리조트 이동' }
@@ -2584,8 +2587,11 @@
             ]}
           ],
           5: [
+            { slot: '아침식사', type: 'meal', items: [
+              { kind: 'meal', title: '리조트 조식 뷔페 (The Bay Kitchen)', sub: '뉴월드 무료 조식 뷔페 (07:00~10:00)' }
+            ]},
             { slot: '오전', type: 'am', items: [
-              { kind: 'stay', title: '풀빌라 리조트 휴양', sub: '무료 조식(07:00~10:00) 후 켐비치·개인풀 종일 힐링' }
+              { kind: 'stay', title: '풀빌라 리조트 휴양', sub: '조식 후 켐비치·개인풀·워터파크 종일 힐링' }
             ]},
             { slot: '점심식사', type: 'meal', items: [
               { kind: 'meal', title: '켐비치 또는 리조트 내 점심', sub: '사이공하우스(뉴월드 정문 앞) 또는 풀사이드 간편식·카페' }
@@ -2603,8 +2609,11 @@
             ]}
           ],
           6: [
+            { slot: '아침식사', type: 'meal', items: [
+              { kind: 'meal', title: '리조트 조식 뷔페 (The Bay Kitchen)', sub: '뉴월드 무료 조식 뷔페 (07:00~10:00)' }
+            ]},
             { slot: '오전', type: 'am', items: [
-              { kind: 'stay', title: '풀빌라 마지막 물놀이 & 체크아웃', sub: '무료 조식 후 12:00 체크아웃 및 로비 짐 보관' }
+              { kind: 'stay', title: '풀빌라 마지막 물놀이 & 체크아웃', sub: '12:00 체크아웃 및 로비 짐 보관' }
             ]},
             { slot: '점심식사', type: 'meal', items: [
               { kind: 'meal', title: '리조트 체크아웃 후 점심', sub: '켐비치 인근 식당 또는 공용 수영장 이용 후 간단 식사' }
