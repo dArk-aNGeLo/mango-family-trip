@@ -957,11 +957,20 @@
           { id: "m_tm3", name: "만 7~11세 아동 정가 (Kids Eat Free 적용 시 무료)", vnd: 844000 }
         ]
       },
+      kingkong_sonasea: {
+        id: "kingkong_sonasea", name: "소나시 킹콩마트 (Kingkong Mart Sonasea)", cat: "쇼핑", region: "소나시",
+        rating: 4.5, reviews: 420, hours: "매일 08:00~23:00",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Kingkong+Mart+Sonasea+Phu+Quoc",
+        familyFit: "2일차 점심 후 16인승 렌트카를 타고 들러 생수·망고·맥주·간식을 구매해 차에 바로 싣고 이동하기 좋은 소나시 지점!",
+        cons: "여행자거리 본점보다 규모는 아담하지만 1차 장보기(생수·과일·간식·환전) 용도로는 충분하며, 본점 대량 쇼핑은 6일차에 진행합니다.",
+        tip: "13:00 아라호텔 짐 픽업 직후 들르면 더운 한낮 도보 이동과 짐 운반 부담을 줄일 수 있습니다.",
+        mapPos: { 2: [43, 29] }
+      },
     };
 
     const DEFAULT_PLAN = {
       1: ["pqc_airport", "ara_hotel"],
-      2: ["ara_hotel", "noble_spa", "nahang_sen", "agarwood_village", "bee_farm", "lunasol", "thuan_kieu", "kiss_bridge"],
+      2: ["ara_hotel", "noble_spa", "nahang_sen", "kingkong_sonasea", "agarwood_village", "bee_farm", "lunasol", "thuan_kieu", "kiss_bridge"],
       3: ["lunasol", "hon_thom", "kiss_bridge"],
       4: ["lunasol", "new_world", "com_tho"],
       5: ["new_world", "saigon_house", "cielo", "kiss_show"],
@@ -1020,9 +1029,9 @@
         badge: "2/15(월) 4시간 투어", name: "기사 포함 16인승 단독 렌트카 (4시간)",
         platform: "마이리얼트립 · 푸꾸옥택시투어", code: "EXP-20261203-00018349",
         price: "실결제 59,450원 (쿠폰 50% 할인)",
-        detail: "16인승 신차(성인 5~10인) · 소나시→침향마을→벌꿀농장→선셋타운",
+        detail: "16인승 신차(성인 5~10인) · 아라호텔 짐픽업→소나시 킹콩마트→침향마을→벌꿀농장→선셋타운(루나솔)",
         contact: "+84 0876172676 (카톡: 84gg)",
-        note: "이용 전 카톡(84gg)으로 픽업 시간(13:00)·경유지·인원 최종 전달 필수"
+        note: "이용 전 카톡(84gg)으로 13:00 아라호텔 픽업·경유지(소나시 킹콩마트 포함)·10인 최종 전달 필수"
       }
     ];
 
@@ -1072,7 +1081,7 @@
           { id: "c2", text: "출발 72시간 전 푸꾸옥 온라인 사전 입국신고(PAI) 작성 & QR 캡쳐 (prearrival.immigration.gov.vn)" },
           { id: "c3", text: "2/14(일) 심야 입국 패스트트랙 신청 여부 확정 (부모님·아이들 권장)" },
           { id: "c4", text: "2/14(일) 서울팀 공항 픽업(마이리얼트립 10,850원) 바우처·기사 미팅 안내 확인" },
-          { id: "c5", text: "2/15(월) 푸꾸옥택시투어 카톡(84gg)으로 13:00 픽업·일정 최종 확정" },
+          { id: "c5", text: "2/15(월) 푸꾸옥택시투어 카톡(84gg)으로 13:00 아라호텔 픽업·경유지(소나시 킹콩마트→침향마을→벌꿀농장→루나솔) 최종 확정" },
           { id: "c19", text: "2/15(월) 선셋타운 버기투어 사전 예약 (카톡 추천 기사: Mr. Thanh 또는 lâm quý buugy · 10인 구성 확인)" },
           { id: "c6", text: "2/16(화) 혼똔섬 케이블카·워터파크·키스브릿지 QR 티켓 10매 사전 구매" },
           { id: "c7", text: "2/19(금) 여행자거리 마사지샵(오션스파/서울스파 택1) 90분 + 뉴월드 픽업·공항 드랍 확정 예약" },
@@ -1177,7 +1186,7 @@
       if (loadedFromSnapshot) return;
       // 2) Fallback to localStorage
       try {
-        const raw = localStorage.getItem('mango_s4_planner_v8');
+        const raw = localStorage.getItem('mango_s4_planner_v9');
         if (raw) {
           const saved = JSON.parse(raw);
           if (saved.plan) state.plan = saved.plan;
@@ -2582,14 +2591,14 @@
           ],
           2: [
             { slot: '오전', type: 'am', items: [
-              { kind: 'spa', title: '더 노블 이발소 & 스파', sub: '세안·귀청소·전신 마사지 90분 힐링 (8세 미만 귀청소 제외)' },
-              { kind: 'shop', title: '소나시 킹콩마트 1차 장보기', sub: '생수·간식·망고·맥주 구매 및 현지 환전' }
+              { kind: 'spa', title: '더 노블 이발소 & 스파', sub: '세안·귀청소·전신 마사지 90분 힐링 (8세 미만 귀청소 제외)' }
             ]},
             { slot: '아침 겸 점심식사', type: 'meal', items: [
               { kind: 'meal', title: '오케이비스트로 · 나항센 · 껌디디', sub: '소나시 인근 3곳 후보 중 현장 선택' }
             ]},
             { slot: '오후', type: 'pm', items: [
-              { kind: 'van', title: '렌트카 (16인승 단독 · 4시간)', sub: '소나시 출발 → 침향마을 → 벌꿀농장 → 선셋타운 이동' },
+              { kind: 'van', title: '렌트카 (16인승 단독 · 4시간)', sub: '13:00 아라호텔 짐 픽업 → 소나시 킹콩마트 → 침향마을 → 벌꿀농장 → 루나솔 이동' },
+              { kind: 'shop', title: '소나시 킹콩마트 1차 장보기', sub: '생수·간식·망고·맥주 구매·환전 후 렌트카 바로 적재 (더운 한낮 이동·짐 운반 최소화)' },
               { kind: 'activity', title: '침향마을 (Đảo Yến)', sub: '고급 천연 향목 침향숲 산책·침향차 시음·팔찌/오일 구경' },
               { kind: 'activity', title: '벌꿀농장 (Mật Ong Rừng)', sub: '살아있는 벌통·여왕벌 관찰·천연 야생꿀 무료 시식' },
               { kind: 'stay', title: '숙소 체크인 (루나 솔 선셋 아파트)', sub: '오션뷰 발코니 2베드룸 2실 입실' },
