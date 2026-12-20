@@ -584,8 +584,13 @@
         lat: 10.1297, lng: 103.9818,
         familyFit: "70대 부모님 두피·귀청소·마사지 만족도 최상, 당일 무료 짐 보관",
         cons: "8세 미만 어린이는 안전을 위해 귀 청소가 제외되며, 예약 시간 15분 전 도착하시면 여유롭게 시작할 수 있습니다.",
-        tip: "소나시 야시장 위치. 60분 베이직 / 90분 VIP(690,000 VND) 코스. 한국어 상담 가능.",
-        mapPos: { 2: [47, 39] }
+        tip: "트립온 30% 할인권 적용 확정 (어른6 VIP 90분 + 아이4 BASIC 60분 = 452.2만동, 약 22.9만원) · 방문 시 푸꾸옥고스트 실물 VIP카드 교환 필수!",
+        mapPos: { 2: [47, 39] },
+        menus: [
+          { id: "m_nb1", name: "VIP 90분 (트립온 30% 할인가 · 정가 69만동 · 어른6 확정)", vnd: 483000 },
+          { id: "m_nb2", name: "BASIC 60분 (트립온 30% 할인가 · 정가 58만동 · 아이4 확정)", vnd: 406000 },
+          { id: "m_nb3", name: "SIMPLE 30분 (트립온 30% 할인가 · 정가 44만동)", vnd: 308000 }
+        ]
       },
       "nahang_sen": {
         id: "nahang_sen", name: "나항센 (Nha Hang Sen)", cat: "식당", region: "소나시",
@@ -966,6 +971,15 @@
         tip: "13:00 아라호텔 짐 픽업 직후 들르면 더운 한낮 도보 이동과 짐 운반 부담을 줄일 수 있습니다.",
         mapPos: { 2: [43, 29] }
       },
+      spa_the_l: {
+        id: "spa_the_l", name: "스파 더 엘 (SPA THE L · 선셋타운)", cat: "스파", region: "선셋타운",
+        rating: 4.8, reviews: 350, hours: "매일 09:00~22:00",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=SPA+THE+L+Sunset+Town+Phu+Quoc",
+        familyFit: "선셋타운 라페스타 힐튼 바로 맞은편 위치! 트립온 30% 할인권 보유(2027.12.31까지)로 3일차 혼똔섬 복귀 후나 5일차 씨엘로 전 남부 마사지로 최적.",
+        cons: "트립온 30% 할인권은 타 할인과 중복 불가하며, 10인 단체 방문 시 카카오톡 사전 예약을 권장합니다.",
+        tip: "보유 트립온 30% 할인권 목록: 더노블(2일차 확정)·스파더엘(선셋타운)·제니스스파(즈엉동)·아라스파·라온스파(소나시)·크라운스파(북부).",
+        mapPos: { 3: [25, 29], 5: [25, 45] }
+      },
     };
 
     const DEFAULT_PLAN = {
@@ -1083,6 +1097,7 @@
           { id: "c4", text: "2/14(일) 서울팀 공항 픽업(마이리얼트립 10,850원) 바우처·기사 미팅 안내 확인" },
           { id: "c5", text: "2/15(월) 푸꾸옥택시투어 카톡(84gg)으로 13:00 아라호텔 픽업·경유지(소나시 킹콩마트→침향마을→벌꿀농장→루나솔) 최종 확정" },
           { id: "c19", text: "2/15(월) 선셋타운 버기투어 사전 예약 (카톡 추천 기사: Mr. Thanh 또는 lâm quý buugy · 10인 구성 확인)" },
+          { id: "c20", text: "2/15(월) 더 노블 방문 시 트립온 30% 할인권 제시(어른6 VIP·아이4 BASIC) & 푸꾸옥고스트 실물 VIP카드 교환" },
           { id: "c6", text: "2/16(화) 혼똔섬 케이블카·워터파크·키스브릿지 QR 티켓 10매 사전 구매" },
           { id: "c7", text: "2/19(금) 여행자거리 마사지샵(오션스파/서울스파 택1) 90분 + 뉴월드 픽업·공항 드랍 확정 예약" },
           { id: "c8", text: "이스타(부산)·제주(서울 15kg) 수하물·좌석 확인 & 유심/eSIM·그랩 앱·트래블카드 준비" },
@@ -1122,10 +1137,10 @@
       { id: "bf8", cat: "food", day: "5일차", title: "점심 간편식·카페", note: "풀빌라 휴양 중 가벼운 간식·음료 (10인)", krw: 100000 },
       { id: "bf9", cat: "food", day: "5일차", title: "★ 라페스타 힐튼 씨엘로 (ET2FRS)", note: "BBQ 3세트(28.9만)+파스타·라자냐·음료(아너스 단품할인)", krw: 415000 },
       { id: "bf10", cat: "food", day: "6일차", title: "점심 & 출국 전 저녁식사", note: "여행자거리·공항 이동 전 식사 (10인)", krw: 220000 },
-      { id: "bt1", cat: "tour", day: "2일차", title: "더 노블 이발소 & 스파", note: "세안·귀청소·전신 마사지 90분 (10인)", krw: 150000 },
+      { id: "bt1", cat: "tour", day: "2일차", title: "더 노블 이발소 & 스파 (트립온 30%)", note: "어른6 VIP(90분·48.3만동) + 아이4 BASIC(60분·40.6만동) = 452.2만동 · VIP카드 교환", krw: 229300 },
       { id: "bt2", cat: "tour", day: "2일차", title: "선셋타운 버기투어 (사전 예약)", note: "Mr. Thanh / lâm quý buugy 등 추천 기사 예약 (약 50만동)", krw: 25350 },
       { id: "bt3", cat: "tour", day: "3일차", title: "혼똔섬 케이블카·워터파크·키스브릿지", note: "입장 티켓 10매 (성인 8 + 소아 2)", krw: 360000 },
-      { id: "bt4", cat: "tour", day: "남부", title: "남부 마사지 1회", note: "선셋타운/켐비치 인근 스파 (10인 · 60~90분)", krw: 250000 },
+      { id: "bt4", cat: "tour", day: "남부", title: "남부 마사지 1회 (스파 더 엘 등)", note: "선셋타운 스파 더 엘 트립온 30% 할인권 활용 가능 (10인)", krw: 250000 },
       { id: "bt5", cat: "tour", day: "5일차", title: "키스 오브 더 씨 쇼 (뉴월드 특가)", note: "푸꾸옥고스트 2박 옵션 220만동 (10인 전원)", krw: 111540 },
       { id: "bt6", cat: "tour", day: "6일차", title: "마지막날 여행자거리 마사지 1회", note: "오션스파/서울스파 90분 + 뉴월드 픽업·공항 드랍·짐보관·샤워 (10인)", krw: 250000 },
       { id: "bt7", cat: "tour", day: "기타", title: "그랩 이동·공용간식·공동 예비비", note: "선셋타운·켐비치 그랩 이동, 킹콩마트 공용간식·예비비", krw: 200000 }
@@ -1186,7 +1201,7 @@
       if (loadedFromSnapshot) return;
       // 2) Fallback to localStorage
       try {
-        const raw = localStorage.getItem('mango_s4_planner_v10');
+        const raw = localStorage.getItem('mango_s4_planner_v11');
         if (raw) {
           const saved = JSON.parse(raw);
           if (saved.plan) state.plan = saved.plan;
@@ -2578,128 +2593,128 @@
         const CARD_SCHEDULES = {
           1: [
             { slot: '오후', type: 'pm', items: [
-              { kind: 'flight', title: '부산·인천 공항 출발', sub: '서울팀 18:00 인천(제주) · 부산팀 19:35 김해(이스타)' }
+              { kind: 'flight', time: '18:00 / 19:35', title: '부산·인천 공항 출발', sub: '서울팀 18:00 인천(제주) · 부산팀 19:35 김해(이스타)' }
             ]},
             { slot: '저녁식사', type: 'meal', items: [
-              { kind: 'meal', title: '공항 식사', sub: '출국 수속 후 각 공항에서 여유롭게 식사' }
+              { kind: 'meal', time: '16:00~18:00', title: '공항 식사', sub: '출국 수속 후 각 공항에서 여유롭게 식사' }
             ]},
             { slot: '야간', type: 'night', items: [
-              { kind: 'flight', title: '푸꾸옥 공항 도착', sub: '서울팀 22:15 · 부산팀 23:30 도착 후 수하물 수령·합류' },
-              { kind: 'van', title: '팀별 공항 단독 픽업 → 소나시 이동', sub: '서울팀 22:15 도착 선이동(단독차량) · 부산팀 23:30 도착 16인승 이동 (약 10분)' },
-              { kind: 'stay', title: '소나시 아라 호텔 체크인', sub: '트윈 4실 + 더블 1실(총 5실) 배정 후 숙면' }
+              { kind: 'flight', time: '22:15 / 23:30', title: '푸꾸옥 공항 도착', sub: '서울팀 22:15 · 부산팀 23:30 도착 후 수하물 수령' },
+              { kind: 'van', time: '22:45 / 00:00', title: '팀별 공항 단독 픽업 → 소나시 이동', sub: '서울팀 22:15 도착 선이동(단독차량) · 부산팀 23:30 도착 16인승 이동 (약 10분)' },
+              { kind: 'stay', time: '23:00 / 00:15', title: '소나시 아라 호텔 체크인', sub: '트윈 4실 + 더블 1실(총 5실) 배정 후 숙면' }
             ]}
           ],
           2: [
             { slot: '오전', type: 'am', items: [
-              { kind: 'spa', title: '더 노블 이발소 & 스파', sub: '세안·귀청소·전신 마사지 90분 힐링 (8세 미만 귀청소 제외)' }
+              { kind: 'spa', time: '09:30~11:00', title: '더 노블 이발소 & 스파 (트립온 30% 할인)', sub: '어른6 VIP(90분) + 아이4 BASIC(60분) · 약 22.9만원 · 푸꾸옥고스트 실물 VIP카드 교환' }
             ]},
             { slot: '아침 겸 점심식사', type: 'meal', items: [
-              { kind: 'meal', title: '오케이비스트로 · 나항센 · 껌디디', sub: '소나시 인근 3곳 후보 중 현장 선택' }
+              { kind: 'meal', time: '11:15~12:45', title: '오케이비스트로 · 나항센 · 껌디디', sub: '소나시 인근 3곳 후보 중 현장 선택' }
             ]},
             { slot: '오후', type: 'pm', items: [
-              { kind: 'van', title: '렌트카 (16인승 단독 · 4시간)', sub: '13:00 아라호텔 짐 픽업 → 소나시 킹콩마트 → 침향마을 → 벌꿀농장 → 루나솔 이동' },
-              { kind: 'shop', title: '소나시 킹콩마트 1차 장보기', sub: '생수·간식·망고·맥주 구매·환전 후 렌트카 바로 적재 (더운 한낮 이동·짐 운반 최소화)' },
-              { kind: 'activity', title: '침향마을 (Đảo Yến)', sub: '고급 천연 향목 침향숲 산책·침향차 시음·팔찌/오일 구경' },
-              { kind: 'activity', title: '벌꿀농장 (Mật Ong Rừng)', sub: '살아있는 벌통·여왕벌 관찰·천연 야생꿀 무료 시식' },
-              { kind: 'stay', title: '숙소 체크인 (루나 솔 선셋 아파트)', sub: '오션뷰 발코니 2베드룸 2실 입실' },
-              { kind: 'activity', title: '선셋타운 버기투어 (사전 예약)', sub: '버기카 타고 지중해풍 골목·노을 포토존 가족 촬영 · 추천 기사: Mr. Thanh / lâm quý buugy' }
+              { kind: 'van', time: '13:00', title: '렌트카 (16인승 단독 · 4시간)', sub: '13:00 아라호텔 짐 픽업 → 소나시 킹콩마트 → 침향마을 → 벌꿀농장 → 루나솔 이동' },
+              { kind: 'shop', time: '13:10~14:00', title: '소나시 킹콩마트 1차 장보기', sub: '생수·간식·망고·맥주 구매·환전 후 렌트카 바로 적재 (더운 한낮 이동·짐 운반 최소화)' },
+              { kind: 'activity', time: '14:20~15:00', title: '침향마을 (Đảo Yến)', sub: '고급 천연 향목 침향숲 산책·침향차 시음·팔찌/오일 구경' },
+              { kind: 'activity', time: '15:20~16:10', title: '벌꿀농장 (Mật Ong Rừng)', sub: '살아있는 벌통·여왕벌 관찰·천연 야생꿀 무료 시식' },
+              { kind: 'stay', time: '16:40~17:00', title: '숙소 체크인 (루나 솔 선셋 아파트)', sub: '오션뷰 발코니 2베드룸 2실 입실 (렌트카 종료)' },
+              { kind: 'activity', time: '17:15~18:15', title: '선셋타운 버기투어 (사전 예약)', sub: '버기카 타고 지중해풍 골목·노을 포토존 가족 촬영 · 추천 기사: Mr. Thanh / lâm quý buugy' }
             ]},
             { slot: '저녁식사', type: 'meal', items: [
-              { kind: 'meal', title: '선셋타운 저녁식사 (GÓC VIỆT · 야시장 · 키스바자르)', sub: '루나 솔 인근 GÓC VIỆT(201 Sorrento), 부이페스트 야시장, 키스 바자르 중 현장 선택' }
+              { kind: 'meal', time: '18:30~19:45', title: '선셋타운 저녁식사 (GÓC VIỆT · 야시장 · 키스바자르)', sub: '루나 솔 인근 GÓC VIỆT(201 Sorrento), 부이페스트 야시장, 키스 바자르 중 현장 선택' }
             ]},
             { slot: '야간', type: 'night', items: [
-              { kind: 'activity', title: '부이페스트 야시장 & 키스 바자르 구경', sub: '해변 산책로 야시장·키스 바자르 간식·기념품 구경 및 선셋타운 야경 산책' },
-              { kind: 'show', title: '숙소 복귀 후 불꽃놀이 감상', sub: '루나 솔 오션뷰 발코니에서 여유롭게 감상' }
+              { kind: 'activity', time: '19:45~21:00', title: '부이페스트 야시장 & 키스 바자르 구경', sub: '해변 산책로 야시장·키스 바자르 간식·기념품 구경 및 선셋타운 야경 산책' },
+              { kind: 'show', time: '21:30', title: '숙소 복귀 후 불꽃놀이 감상', sub: '루나 솔 오션뷰 발코니에서 여유롭게 감상' }
             ]}
           ],
           3: [
             { slot: '아침식사', type: 'meal', items: [
-              { kind: 'meal', title: '숙소 내 간편식', sub: '루나 솔 객실에서 가볍게 아침 식사 후 출발' }
+              { kind: 'meal', time: '08:00~09:00', title: '숙소 내 간편식', sub: '루나 솔 객실에서 가볍게 아침 식사 후 출발' }
             ]},
             { slot: '오전', type: 'am', items: [
-              { kind: 'cablecar', title: '혼똔섬 해상 케이블카 (오픈런)', sub: '기네스북 세계 최장(약 7.9km) 바다 위 파노라마 탑승' },
-              { kind: 'activity', title: '썬월드 혼똔섬 워터파크', sub: '아쿠아토피아 워터파크 & 엑조티카 놀이동산 즐기기' }
+              { kind: 'cablecar', time: '09:30', title: '혼똔섬 해상 케이블카 (오픈런)', sub: '기네스북 세계 최장(약 7.9km) 바다 위 파노라마 탑승' },
+              { kind: 'activity', time: '10:00~12:00', title: '썬월드 혼똔섬 워터파크', sub: '아쿠아토피아 워터파크 & 엑조티카 놀이동산 즐기기' }
             ]},
             { slot: '점심식사', type: 'meal', items: [
-              { kind: 'meal', title: '롯데리아 등', sub: '워터파크 내 간편식 이용' }
+              { kind: 'meal', time: '12:00~13:00', title: '롯데리아 등', sub: '워터파크 내 간편식 이용' }
             ]},
             { slot: '오후', type: 'pm', items: [
-              { kind: 'activity', title: '썬월드 혼똔섬 오후 물놀이', sub: '워터슬라이드·유수풀·목재 롤러코스터 즐기기' },
-              { kind: 'cablecar', title: '혼똔섬 해상 케이블카 (15:00 복귀)', sub: '오후 3시 케이블카 탑승 → 선셋타운 복귀' },
-              { kind: 'activity', title: '키스 브릿지 관람', sub: '다리 위 황혼 석양 산책 및 인생샷 (당일 티켓 무료)' }
+              { kind: 'activity', time: '13:00~14:40', title: '썬월드 혼똔섬 오후 물놀이', sub: '워터슬라이드·유수풀·목재 롤러코스터 즐기기' },
+              { kind: 'cablecar', time: '15:00', title: '혼똔섬 해상 케이블카 (15:00 복귀)', sub: '오후 3시 케이블카 탑승 → 선셋타운 복귀' },
+              { kind: 'activity', time: '16:30~17:45', title: '키스 브릿지 관람', sub: '다리 위 황혼 석양 산책 및 인생샷 (당일 티켓 무료)' }
             ]},
             { slot: '저녁식사', type: 'meal', items: [
-              { kind: 'meal', title: '숙소 내 배달식사', sub: '물놀이 후 루나 솔 객실에서 온 가족 편하게 배달 식사' }
+              { kind: 'meal', time: '18:30~20:00', title: '숙소 내 배달식사', sub: '물놀이 후 루나 솔 객실에서 온 가족 편하게 배달 식사' }
             ]},
             { slot: '야간', type: 'night', items: [
-              { kind: 'show', title: '루프탑 불꽃놀이 감상', sub: '숙소 루프탑 수영장에서 야경·불꽃놀이 감상 (화요일 본공연 휴무)' }
+              { kind: 'show', time: '21:30', title: '루프탑 불꽃놀이 감상', sub: '숙소 루프탑 수영장에서 야경·불꽃놀이 감상 (화요일 본공연 휴무)' }
             ]}
           ],
           4: [
             { slot: '아침식사', type: 'meal', items: [
-              { kind: 'meal', title: '숙소 내 간편식', sub: '루나 솔 객실에서 가볍게 아침 식사 후 체크아웃 준비' }
+              { kind: 'meal', time: '08:30~09:30', title: '숙소 내 간편식', sub: '루나 솔 객실에서 가볍게 아침 식사 후 체크아웃 준비' }
             ]},
             { slot: '오전', type: 'am', items: [
-              { kind: 'stay', title: '휴식 & 루나 솔 체크아웃', sub: '여유로운 오전 휴식 후 짐 정리' },
-              { kind: 'van', title: '선셋타운 → 켐비치 이동', sub: '그랩 7인승 2대 등으로 뉴월드 리조트 이동' }
+              { kind: 'stay', time: '10:00~11:00', title: '휴식 & 루나 솔 체크아웃', sub: '여유로운 오전 휴식 후 짐 정리' },
+              { kind: 'van', time: '11:00~11:20', title: '선셋타운 → 켐비치 이동', sub: '그랩 7인승 2대 등으로 뉴월드 리조트 이동 (리셉션 짐 보관)' }
             ]},
             { slot: '점심식사', type: 'meal', items: [
-              { kind: 'meal', title: '풀빌라 풀사이드바 (또는 켐비치/남부)', sub: '뉴월드 풀사이드바 점심 식사 (대안: DB 저장 식당 선택 가능)' }
+              { kind: 'meal', time: '12:00~13:30', title: '풀빌라 풀사이드바 (또는 켐비치/남부)', sub: '뉴월드 풀사이드바 점심 식사 (대안: DB 저장 식당 선택 가능)' }
             ]},
             { slot: '오후', type: 'pm', items: [
-              { kind: 'stay', title: '풀빌라 리조트 입성 & 휴양 (뉴월드 4베드)', sub: '외부 이동 없이 독채 개인풀·공용 수영장·워터파크 온전한 휴양' }
+              { kind: 'stay', time: '15:00~18:00', title: '풀빌라 리조트 입성 & 휴양 (뉴월드 4베드)', sub: '체크인 전에도 공용수영장·워터파크 이용 가능 · 독채 개인풀 온전한 휴양' }
             ]},
             { slot: '저녁식사', type: 'meal', items: [
-              { kind: 'meal', title: '배달음식 또는 정문 앞 켐비치 식사', sub: '독채 풀빌라 배달 또는 꼼또따이깜 저녁 식사' }
+              { kind: 'meal', time: '18:30~20:00', title: '배달음식 또는 정문 앞 켐비치 식사', sub: '독채 풀빌라 배달 또는 꼼또따이깜 저녁 식사' }
             ]},
             { slot: '야간', type: 'night', items: [
-              { kind: 'stay', title: '풀빌라 야간 수영 & 가족 파티', sub: '독채 빌라에서 맥주·과일과 함께 여유로운 저녁' }
+              { kind: 'stay', time: '20:30~', title: '풀빌라 야간 수영 & 가족 파티', sub: '독채 빌라에서 맥주·과일과 함께 여유로운 저녁' }
             ]}
           ],
           5: [
             { slot: '아침식사', type: 'meal', items: [
-              { kind: 'meal', title: '리조트 조식 뷔페 (The Bay Kitchen)', sub: '뉴월드 무료 조식 뷔페 (07:00~10:00)' }
+              { kind: 'meal', time: '08:00~09:30', title: '리조트 조식 뷔페 (The Bay Kitchen)', sub: '뉴월드 무료 조식 뷔페 (07:00~10:00)' }
             ]},
             { slot: '오전', type: 'am', items: [
-              { kind: 'stay', title: '풀빌라 리조트 휴양', sub: '조식 후 켐비치·개인풀·워터파크 종일 힐링' }
+              { kind: 'stay', time: '09:30~12:00', title: '풀빌라 리조트 휴양', sub: '조식 후 켐비치·개인풀·워터파크 종일 힐링' }
             ]},
             { slot: '점심식사', type: 'meal', items: [
-              { kind: 'meal', title: '켐비치 또는 리조트 내 점심', sub: '사이공하우스(뉴월드 정문 앞) 또는 풀사이드 간편식·카페' }
+              { kind: 'meal', time: '12:30~13:30', title: '켐비치 또는 리조트 내 점심', sub: '사이공하우스(뉴월드 정문 앞) 또는 풀사이드 간편식·카페' }
             ]},
             { slot: '오후', type: 'pm', items: [
-              { kind: 'stay', title: '풀빌라 리조트 휴양', sub: '오후 여유로운 휴식 및 외출 준비' },
-              { kind: 'van', title: '리조트 무료 셔틀 → 선셋타운 이동', sub: '17시경 리조트 무료 셔틀버스 탑승' }
+              { kind: 'stay', time: '13:30~16:30', title: '풀빌라 리조트 휴양', sub: '오후 여유로운 휴식 및 외출 준비' },
+              { kind: 'van', time: '17:00', title: '리조트 무료 셔틀 → 선셋타운 이동', sub: '17시경 리조트 무료 셔틀버스 탑승' }
             ]},
             { slot: '저녁식사', type: 'meal', items: [
-              { kind: 'meal', title: '라페스타 힐튼 씨엘로 (18:00 · 예약 ET2FRS)', sub: '17:55 전 도착(18:15 노쇼) · BBQ 3세트 + 단품 추가(아너스 할인)' }
+              { kind: 'meal', time: '17:55~20:05', title: '라페스타 힐튼 씨엘로 (18:00 · 예약 ET2FRS)', sub: '17:55 전 도착(18:15 노쇼) · BBQ 3세트 + 단품 추가(아너스 할인)' }
             ]},
             { slot: '야간', type: 'night', items: [
-              { kind: 'show', title: '심포니 오브 더 씨 해상쇼 관람', sub: '씨엘로 발코니 정면 명당 관람 (19:30~20:05)' },
-              { kind: 'show', title: '키스 오브 더 씨 쇼 (선택 관람)', sub: '21:00~21:30 · 컨디션에 따라 관람 (피곤한 인원은 20:15 무료 셔틀 조기 복귀)' }
+              { kind: 'show', time: '19:30~20:05', title: '심포니 오브 더 씨 해상쇼 관람', sub: '씨엘로 발코니 정면 명당 관람 (19:30~20:05)' },
+              { kind: 'show', time: '21:00~21:30', title: '키스 오브 더 씨 쇼 (선택 관람)', sub: '컨디션에 따라 관람 (조기 복귀 인원은 20:15 무료 셔틀 탑승)' }
             ]}
           ],
           6: [
             { slot: '아침식사', type: 'meal', items: [
-              { kind: 'meal', title: '리조트 조식 뷔페 (The Bay Kitchen)', sub: '뉴월드 무료 조식 뷔페 (07:00~10:00)' }
+              { kind: 'meal', time: '08:00~09:30', title: '리조트 조식 뷔페 (The Bay Kitchen)', sub: '뉴월드 무료 조식 뷔페 (07:00~10:00)' }
             ]},
             { slot: '오전', type: 'am', items: [
-              { kind: 'stay', title: '풀빌라 마지막 물놀이 & 체크아웃', sub: '12:00 체크아웃 및 로비 짐 보관' }
+              { kind: 'stay', time: '09:30~12:00', title: '풀빌라 마지막 물놀이 & 체크아웃', sub: '12:00 체크아웃 및 리셉션 짐 보관' }
             ]},
             { slot: '점심식사', type: 'meal', items: [
-              { kind: 'meal', title: '리조트 체크아웃 후 점심', sub: '켐비치 인근 식당 또는 공용 수영장 이용 후 간단 식사' }
+              { kind: 'meal', time: '12:15~13:30', title: '리조트 체크아웃 후 점심', sub: '켐비치 인근 식당 또는 공용 수영장 이용 후 간단 식사' }
             ]},
             { slot: '오후', type: 'pm', items: [
-              { kind: 'stay', title: '리조트 공용 수영장 & 샤워실 이용', sub: '체크아웃 후에도 오후까지 무료 수영·환복 가능' },
-              { kind: 'van', title: '마사지샵 픽업 (뉴월드 → 여행자거리)', sub: '오션스파 또는 서울스파 픽업 차량 이동 후 샵에 캐리어 무료 보관' },
-              { kind: 'shop', title: '킹콩마트 마지막 기념품 쇼핑', sub: '커피·망고젤리·후추 등 정찰제 쇼핑 및 수하물 패킹 (스파 도보 1~3분)' }
+              { kind: 'stay', time: '13:30~15:30', title: '리조트 공용 수영장 & 샤워실 이용', sub: '체크아웃 후에도 오후까지 무료 수영·환복 가능 (공식 확인)' },
+              { kind: 'van', time: '15:40~16:00', title: '마사지샵 픽업 (뉴월드 → 여행자거리)', sub: '오션스파 또는 서울스파 픽업 차량 이동 후 샵에 캐리어 무료 보관' },
+              { kind: 'shop', time: '16:00~17:00', title: '킹콩마트 마지막 기념품 쇼핑', sub: '커피·망고젤리·후추 등 정찰제 쇼핑 및 수하물 패킹 (스파 도보 1~3분)' }
             ]},
             { slot: '저녁식사', type: 'meal', items: [
-              { kind: 'meal', title: '메오키친 (여행자거리 이른 저녁)', sub: '17:00 이른 방문 추천 · 반쎄오·쌀국수·볶음밥 (귀국 전 만찬)' }
+              { kind: 'meal', time: '17:00~18:15', title: '메오키친 (여행자거리 이른 저녁)', sub: '17:00 이른 방문 추천 · 반쎄오·쌀국수·볶음밥 (귀국 전 만찬)' }
             ]},
             { slot: '야간', type: 'night', items: [
-              { kind: 'spa', title: '마무리 마사지 (오션스파 또는 서울스파 · 90분)', sub: '출국 전 마지막 전신 마사지 + 샤워 및 짐 픽업 (두 곳 중 택1 확정 예정)' },
-              { kind: 'van', title: '마사지샵 공항 드랍', sub: '마사지샵 샌딩 차량으로 푸꾸옥 국제공항 이동 (약 15분)' },
-              { kind: 'flight', title: '푸꾸옥 공항 출국', sub: '서울팀 23:15 · 부산팀 00:30 출발 (2/20 아침 귀국)' }
+              { kind: 'spa', time: '18:30~20:15', title: '마무리 마사지 (오션스파 또는 서울스파 · 90분)', sub: '출국 전 마지막 전신 마사지 + 샤워 및 짐 픽업 (두 곳 중 택1 확정 예정)' },
+              { kind: 'van', time: '20:30', title: '마사지샵 공항 드랍', sub: '마사지샵 샌딩 차량으로 푸꾸옥 국제공항 이동 (약 15분)' },
+              { kind: 'flight', time: '23:15 / 00:30', title: '푸꾸옥 공항 출국', sub: '서울팀 23:15 · 부산팀 00:30 출발 (2/20 아침 귀국)' }
             ]}
           ]
         };
@@ -2751,6 +2766,7 @@
                             <div class="min-w-0 flex-1">
                               <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="px-1.5 py-0.5 rounded border text-[10px] sm:text-[11px] font-extrabold ${ps.pill}">${ps.label}</span>
+                                ${it.time ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[10px] sm:text-[11px] font-bold tabular-nums">🕒 ${it.time}</span>` : ''}
                                 <span class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${it.title}</span>
                               </div>
                               ${it.sub ? `<div class="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">${it.sub}</div>` : ''}
