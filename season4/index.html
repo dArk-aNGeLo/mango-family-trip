@@ -3546,7 +3546,7 @@
                   </div>
                   <button type="button" onclick="window.openSunsetMapMode && window.openSunsetMapMode('hillside')" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition">📍 핀맵으로 크게 보기 →</button>
                 </div>
-                <img src="${(typeof ST_MAPS !== 'undefined' && ST_MAPS.hillside) ? ST_MAPS.hillside.img : ''}" data-lunasol-preview="1" alt="힐사이드 루나솔 S3 S4 숙소 주변 지도" class="w-full max-h-80 object-contain rounded-lg border border-amber-200 bg-white cursor-pointer" onclick="window.openSunsetMapMode && window.openSunsetMapMode('hillside')" />
+                <img src="${(window.ST_MAPS && window.ST_MAPS.hillside) ? window.ST_MAPS.hillside.img : ''}" data-lunasol-preview="1" alt="힐사이드 루나솔 S3 S4 숙소 주변 지도" class="w-full max-h-80 object-contain rounded-lg border border-amber-200 bg-white cursor-pointer" onclick="window.openSunsetMapMode && window.openSunsetMapMode('hillside')" />
               </div>
             ` : ''}
 
@@ -3585,7 +3585,7 @@
       renderAccomGuide();
       window.refreshAccomPreviewImg = () => {
         const imgEl = container.querySelector('[data-lunasol-preview="1"]');
-        if (imgEl && typeof ST_MAPS !== 'undefined' && ST_MAPS.hillside) imgEl.src = ST_MAPS.hillside.img;
+        if (imgEl && window.ST_MAPS && window.ST_MAPS.hillside) imgEl.src = window.ST_MAPS.hillside.img;
       };
     })();
 
@@ -3644,6 +3644,7 @@
       }
     };
 
+    window.ST_MAPS = ST_MAPS;
     (function initSunsetGuide() {
       const modeBar = document.getElementById('stMapModeBar');
       const filterBar = document.getElementById('stFilterBar');
