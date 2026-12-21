@@ -2080,7 +2080,12 @@
       if (!dash || !wrap) return;
 
       const items = Array.isArray(state.budgetItems) ? state.budgetItems : DEFAULT_BUDGET_ITEMS;
-      const fixedTotal = FIXED_BUDGET.air + FIXED_BUDGET.accom + FIXED_BUDGET.car; // 8,323,172
+      const fixedTotal = FIXED_BUDGET.air + FIXED_BUDGET.accom + FIXED_BUDGET.car; // 8,334,022
+      const remainAvail = FIXED_BUDGET.support - fixedTotal; // 1,665,978
+      const tossVnd = 19230424;
+      const tossEvalKrw = 981309;
+      const tossPrincipalKrw = 998279; // 981,309 + 16,970
+      const remainKrw = remainAvail - tossPrincipalKrw; // 667,699
       const foodTotal = items.filter(x => x.cat === 'food').reduce((s, x) => s + (Number(x.krw) || 0), 0);
       const tourTotal = items.filter(x => x.cat === 'tour').reduce((s, x) => s + (Number(x.krw) || 0), 0);
       const grandTotal = fixedTotal + foodTotal + tourTotal;
@@ -2118,6 +2123,30 @@
           <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span><span>차량 <strong>${FIXED_BUDGET.car.toLocaleString()}원</strong></span></div>
           <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span><span>식비 <strong>${foodTotal.toLocaleString()}원</strong></span></div>
           <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0"></span><span>관광·스파 <strong>${tourTotal.toLocaleString()}원</strong></span></div>
+        </div>
+      
+        <div class="mt-3 p-3.5 rounded-xl bg-sky-50/90 border border-sky-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-sky-900">💱 아버지 지원금 잔여 가용예산 및 토스뱅크 환전 보유 현황</div>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-sky-700 border border-sky-200">2026.12.21 기준</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+            <div class="bg-white rounded-lg p-2.5 border border-sky-100">
+              <div class="text-[11px] text-slate-500">기집행 외 잔여 가용예산</div>
+              <div class="text-sm font-extrabold text-slate-900 mt-0.5">${remainAvail.toLocaleString()}원</div>
+              <div class="text-[10.5px] text-slate-500">지원 1,000만 − 기집행 ${fixedTotal.toLocaleString()}원</div>
+            </div>
+            <div class="bg-white rounded-lg p-2.5 border border-sky-200 ring-1 ring-sky-200">
+              <div class="text-[11px] text-sky-700 font-bold">토스뱅크 VND 환전 보유</div>
+              <div class="text-sm font-extrabold text-sky-800 mt-0.5">${tossVnd.toLocaleString()} VND</div>
+              <div class="text-[10.5px] text-slate-600">평가 ${tossEvalKrw.toLocaleString()}원 (원금 약 ${tossPrincipalKrw.toLocaleString()}원)</div>
+            </div>
+            <div class="bg-white rounded-lg p-2.5 border border-sky-100">
+              <div class="text-[11px] text-slate-500">잔여 원화 가용예산</div>
+              <div class="text-sm font-extrabold text-emerald-700 mt-0.5">약 ${remainKrw.toLocaleString()}원</div>
+              <div class="text-[10.5px] text-slate-500">환전 원금 제외 기준 (평가 기준 ${(remainAvail - tossEvalKrw).toLocaleString()}원)</div>
+            </div>
+          </div>
         </div>
       `;
 
