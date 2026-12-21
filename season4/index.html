@@ -80,7 +80,9 @@
         <button type="button" data-tab="cards" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-ocean-700 text-white">📰 카드뉴스</button>
         <button type="button" data-tab="planner" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">🗺️ 지도 플래너</button>
         <button type="button" data-tab="home" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">🏠 개요·항공·환율</button>
-        <button type="button" data-tab="bookings" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">🏨 숙소·차량·예산</button>
+        <button type="button" data-tab="accom" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">🏨 숙소 가이드</button>
+        <button type="button" data-tab="sunset" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">🌇 선셋타운 가이드</button>
+        <button type="button" data-tab="bookings" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">💰 예산·차량</button>
         <button type="button" data-tab="dining" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">🍽️ 맛집·메뉴선택</button>
         <button type="button" data-tab="honthom" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">🏝️ 혼똔섬 가이드</button>
         <button type="button" data-tab="shopping" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">🛍️ 쇼핑·상비약</button>
@@ -221,7 +223,7 @@
     <section id="panel-home" class="tab-panel space-y-5">
       <div class="rounded-2xl overflow-hidden shadow-md bg-white border border-slate-200">
         <div class="relative bg-[#e8f4f2]">
-          <img id="heroBannerImg" src="assets/banner.jpg" alt="망고패밀리가 떴다 시즌4 베트남 푸꾸옥 남부 편" class="w-full aspect-[16/9] max-h-[380px] object-cover block" />
+          <img id="heroBannerImg" src="./assets/banner.jpg" alt="망고패밀리가 떴다 시즌4 베트남 푸꾸옥 남부 편" class="w-full aspect-[16/9] max-h-[380px] object-cover block" />
         </div>
         <div class="px-4 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex flex-wrap items-center gap-1.5">
@@ -377,7 +379,7 @@
     <!-- ==================== TAB 3: 숙소·차량·예산 ==================== -->
     <section id="panel-bookings" class="tab-panel space-y-5">
       <div class="relative rounded-2xl overflow-hidden shadow-sm bg-slate-900">
-        <img src="assets/resort_khem.jpg" alt="푸꾸옥 켐비치 풀빌라" class="w-full h-44 sm:h-52 object-cover opacity-90" />
+        <img src="./assets/resort_khem.jpg" alt="푸꾸옥 켐비치 풀빌라" class="w-full h-44 sm:h-52 object-cover opacity-90" />
         <div class="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-900/40 to-transparent flex flex-col justify-end p-5 text-white">
           <span class="text-xs font-semibold text-amber-300">확정 예약 통합 관리</span>
           <h2 class="text-xl sm:text-2xl font-extrabold">항공 · 숙소 3곳 · 차량 2건 · 1,000만 원 예산</h2>
@@ -392,7 +394,7 @@
       <div id="variableBudgetContainer" class="space-y-4"></div>
 
       <div class="space-y-3">
-        <h3 class="text-base font-bold text-slate-900 px-1">🏨 확정 숙소 (총 5박)</h3>
+        <div class="flex items-center justify-between gap-2 px-1"><h3 class="text-base font-bold text-slate-900">🏨 확정 숙소 요약 (총 5박)</h3><button type="button" onclick="window.switchTab && window.switchTab('accom')" class="px-3 py-1 rounded-lg bg-ocean-50 hover:bg-ocean-100 text-ocean-700 text-xs font-bold border border-ocean-200 transition">🏨 숙소 상세·지도 보기 →</button></div>
         <div id="accomContainer" class="grid grid-cols-1 gap-4"></div>
       </div>
 
@@ -469,6 +471,172 @@
     </section>
 
   
+    
+    <!-- ==================== TAB: 숙소 가이드 (3곳 통합) ==================== -->
+    <section id="panel-accom" class="tab-panel space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-ocean-50 text-ocean-700 border border-ocean-200 mb-1">
+              2027.02.14(일) ~ 02.19(금) · 총 5박 3개 숙소 확정
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">🏨 망고패밀리 5박 숙소 통합 가이드</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">소나시 1박 → 선셋타운 2박 → 켐비치 풀빌라 2박. 예약번호·체크인 시간·방 배정·주변 지도를 한곳에 모았습니다.</p>
+          </div>
+          <div class="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-right shrink-0">
+            <div class="text-[11px] font-semibold text-amber-800">5박 숙소 총 확정액 (10인)</div>
+            <div class="text-base font-extrabold text-amber-900">2,798,422원</div>
+          </div>
+        </div>
+
+        <!-- 5박 타임라인 요약 스트립 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button type="button" data-accomfilter="ara" class="accom-jump-card text-left p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-ocean-50 hover:border-ocean-300 transition">
+            <div class="flex items-center justify-between text-[11px] font-bold text-ocean-700"><span>1박 · 2/14(일)</span><span>245,000원</span></div>
+            <div class="text-sm font-extrabold text-slate-900 mt-0.5">① 소나시 아라 호텔</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">트윈4+더블1 (5실) · 심야 분할 체크인</div>
+          </button>
+          <button type="button" data-accomfilter="lunasol" class="accom-jump-card text-left p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 transition">
+            <div class="flex items-center justify-between text-[11px] font-bold text-amber-700"><span>2박 · 2/15(월)~17(수)</span><span>약 860,400원</span></div>
+            <div class="text-sm font-extrabold text-slate-900 mt-0.5">② 루나 솔 선셋 (S3·S4)</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">2BR 오션뷰 2실 · 불꽃놀이 명당</div>
+          </button>
+          <button type="button" data-accomfilter="newworld" class="accom-jump-card text-left p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 transition">
+            <div class="flex items-center justify-between text-[11px] font-bold text-emerald-700"><span>2박 · 2/17(수)~19(금)</span><span>1,693,022원</span></div>
+            <div class="text-sm font-extrabold text-slate-900 mt-0.5">③ 뉴월드 푸꾸옥 리조트</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">4BR 풀빌라(588호 1순위) · 조식 포함</div>
+          </button>
+        </div>
+
+        <!-- 필터 바 -->
+        <div id="accomGuideFilterBar" class="flex flex-wrap items-center gap-1.5 pt-1">
+          <button type="button" data-accomfilter="all" class="accom-filter-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white transition">전체 숙소 (3)</button>
+          <button type="button" data-accomfilter="ara" class="accom-filter-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">① 소나시 아라 (1박)</button>
+          <button type="button" data-accomfilter="lunasol" class="accom-filter-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">② 루나 솔 선셋 (2박)</button>
+          <button type="button" data-accomfilter="newworld" class="accom-filter-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">③ 뉴월드 풀빌라 (2박)</button>
+        </div>
+      </div>
+
+      <!-- 3개 숙소 상세 카드 컨테이너 -->
+      <div id="accomGuideCards" class="space-y-4"></div>
+
+      <!-- 10인 3세대 권장 방 배정 가이드 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-extrabold text-slate-900">👨‍👩‍👧‍👦 10인 3세대 권장 방 배정 참고</h3>
+          <span class="text-[11px] font-semibold text-slate-500">부산팀 6인(조부모2·정준부부2·중학생2) + 서울팀 4인(여동생부부2·초등2)</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">
+            <div class="font-extrabold text-ocean-700">① 아라 호텔 (5실: 트윈4 + 더블1)</div>
+            <p class="text-slate-700">• <strong>방1(트윈)</strong>: 부모님(2)</p>
+            <p class="text-slate-700">• <strong>방2(더블)</strong>: 정준 부부(2)</p>
+            <p class="text-slate-700">• <strong>방3(트윈)</strong>: 중3 아들 + 중2 딸(2)</p>
+            <p class="text-slate-700">• <strong>방4·5(트윈 2실)</strong>: 서울팀 여동생 가족(4)</p>
+          </div>
+          <div class="rounded-xl bg-amber-50/60 border border-amber-200 p-3 space-y-1.5">
+            <div class="font-extrabold text-amber-800">② 루나 솔 선셋 (2BR 오션뷰 × 2실)</div>
+            <p class="text-slate-700">• <strong>A호실(부산팀 6인)</strong>: 킹룸(부모님2) + 싱글2룸(자녀2) + 거실/부부 조율</p>
+            <p class="text-slate-700">• <strong>B호실(서울팀 4인)</strong>: 킹룸(여동생 부부2) + 싱글2룸(초등 남매2)</p>
+            <p class="text-[11px] text-amber-800 pt-1">💡 1실당 80㎡(거실+발코니)라 저녁에 한 호실에 모여 야식·불꽃놀이 관람 가능</p>
+          </div>
+          <div class="rounded-xl bg-emerald-50/60 border border-emerald-200 p-3 space-y-1.5">
+            <div class="font-extrabold text-emerald-800">③ 뉴월드 4BR 풀빌라 (1채 4룸)</div>
+            <p class="text-slate-700">• <strong>1층 마스터룸</strong>: 부모님(2) — 계단 이동 최소화</p>
+            <p class="text-slate-700">• <strong>2층 룸2</strong>: 정준 부부(2)</p>
+            <p class="text-slate-700">• <strong>2층 룸3</strong>: 여동생 부부(2) + 초1(필요시)</p>
+            <p class="text-slate-700">• <strong>2층 트윈룸4</strong>: 사촌 아이들(중3·중2·초3·초1 조율)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: 선셋타운 가이드 ==================== -->
+    <section id="panel-sunset" class="tab-panel space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-800 border border-orange-200 mb-1">
+              2~3일차 (2/15 월 ~ 2/17 수) · 선 파라다이스 랜드 공식 지도 3종
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">🌇 선셋타운 가이드 · 메인·숙소주변·남부광역</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">공식 안내도 3종을 원본 왜곡 없이 담았습니다. 상단 버튼으로 지도 모드를 전환하고 번호 핀을 눌러 상세 정보를 확인하세요.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="stTogglePins" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">👁️ 원본만 보기</button>
+            <button id="stToggleLabels" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">🏷️ 라벨 보이기</button>
+            <button id="stToggleZoom" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-600 text-white hover:bg-orange-700 shadow-sm transition">🔍 원본 확대 (1.6x)</button>
+          </div>
+        </div>
+
+        <!-- 3종 지도 모드 스위처 -->
+        <div id="stMapModeBar" class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-stmode="main" class="st-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow-sm transition">🗺️ 선셋타운 메인 (공식)</button>
+            <button type="button" data-stmode="hillside" class="st-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition">🏠 루나솔 숙소 주변 (S3·S4)</button>
+            <button type="button" data-stmode="wide" class="st-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-50 text-sky-900 border border-sky-200 hover:bg-sky-100 transition">🌏 남부 전체 광역 (혼똔·뉴월드)</button>
+          </div>
+          <span id="stPinCount" class="text-[11px] font-bold text-slate-500">10개 지점 표시 중</span>
+        </div>
+
+        <!-- 카테고리 필터 -->
+        <div id="stFilterBar" class="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <button type="button" data-stcat="all" class="st-filter-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white transition">전체</button>
+          <button type="button" data-stcat="stay" class="st-filter-pill px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 transition">🏨 숙소·교통</button>
+          <button type="button" data-stcat="dining" class="st-filter-pill px-3 py-1 rounded-full text-xs font-bold bg-orange-50 text-orange-800 border border-orange-200 transition">🍽️ 맛집·야시장</button>
+          <button type="button" data-stcat="show" class="st-filter-pill px-3 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-800 border border-purple-200 transition">🎆 공연·야경</button>
+          <button type="button" data-stcat="spot" class="st-filter-pill px-3 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200 transition">📸 명소·산책</button>
+        </div>
+      </div>
+
+      <!-- 지도 + 상세 사이드패널 -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-2.5 sm:p-3">
+          <div id="stMapViewport" class="ht-map-viewport bg-slate-100">
+            <div id="stMapStage" class="ht-map-stage ht-labels-hidden">
+              <img id="stMapImg" src="./assets/sunset_main_map.jpg" alt="선셋타운 공식 지도" class="w-full h-auto block select-none" draggable="false" />
+              <div id="stPinsLayer" class="absolute inset-0"></div>
+            </div>
+          </div>
+          <div id="stMapCaption" class="mt-2 px-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <span>📌 2025 트로피카 페스트 공식 안내도(영문판) 선셋타운 영역 크롭 원본</span>
+            <span>확대 시 드래그/스크롤로 세부 지명 확인 가능</span>
+          </div>
+        </div>
+
+        <div class="xl:col-span-4 space-y-3">
+          <div id="stDetailCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4"></div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-extrabold text-slate-800">📍 현재 지도 스팟 목록</h3>
+              <span class="text-[10.5px] text-slate-400">터치하여 상세 보기</span>
+            </div>
+            <div id="stSpotList" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 선셋타운 이동·버기·무료셔틀 실전 팁 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-2">
+          <h3 class="text-sm font-extrabold text-slate-900">🛺 선셋타운 버기투어 & 언덕 이동 팁</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">루나솔(힐사이드 S3·S4)은 언덕 위라 해안가(키스브릿지·부이페스트·소렌토 식당가)로 내려갈 땐 도보도 가능하지만, <strong>올라올 때는 부모님 무릎 보호를 위해 버기(전동카트) 호출을 권장</strong>합니다.</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <a href="http://qr.kakao.com/talk/gRgi5zYliEBvsqQN94pDvhcTGO4-" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-900 text-xs font-extrabold transition">💬 Mr. Thanh 버기 카톡</a>
+            <a href="http://qr.kakao.com/talk/bgNlQUNLOCgAF8mAWqZEs89ss.8-" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold border border-amber-300 transition">💬 lâm quý 버기 카톡</a>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-2">
+          <h3 class="text-sm font-extrabold text-slate-900">🚌 뉴월드 리조트 ↔ 선셋타운 무료 셔틀 (광역 지도 참고)</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">4~5일차 뉴월드 풀빌라 투숙 중에도 <strong>무료 셔틀버스(60분 간격)</strong>로 선셋타운(라페스타 힐튼 씨엘로 5일차 저녁 등)을 편하게 왕복할 수 있습니다.</p>
+          <div class="text-[11px] bg-sky-50 border border-sky-200 rounded-xl p-2.5 text-sky-900 font-medium">
+            • <strong>켐비치(뉴월드) → 선셋타운</strong>: 08:30 ~ 21:30 (60분 간격)<br>
+            • <strong>선셋타운(케이블카·갤러리·부이페스트) → 켐비치</strong>: 09:00 ~ 22:00 (60분 간격)
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== TAB: 혼똔섬 가이드 ==================== -->
     <section id="panel-honthom" class="tab-panel space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
@@ -502,7 +670,7 @@
         <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4">
           <div class="ht-map-scroll border border-slate-200">
             <div id="htMapStage" class="ht-map-stage ht-labels-hidden">
-              <img id="htMapImg" src="assets/hon_thom_map.jpg" alt="선월드 혼똔섬 공식 원본 지도" class="max-w-full h-auto" />
+              <img id="htMapImg" src="./assets/hon_thom_map.jpg" alt="선월드 혼똔섬 공식 원본 지도" class="max-w-full h-auto" />
               <div id="htPinsLayer"></div>
             </div>
           </div>
@@ -611,12 +779,12 @@
   <script>
     // ===== 1. UNIFIED ILLUSTRATED MAP IMAGES (Embedded via build step) =====
     const DAY_MAPS = {
-      1: { img: "assets/map_day1.jpg", label: "Day 1 · 2/14(일)", theme: "시즌4 시작, 푸꾸옥 입성", stay: "소나시 아라 호텔 (1박)" },
-      2: { img: "assets/map_day2.jpg", label: "Day 2 · 2/15(월)", theme: "중부에서 남부선셋타운으로, 렌트카 투어", stay: "루나 솔 선셋 아파트 (1/2박)" },
-      3: { img: "assets/map_day3.jpg", label: "Day 3 · 2/16(화)", theme: "혼똔섬 테마파크, 선셋타운 키스브릿지", stay: "루나 솔 선셋 아파트 (2/2박)" },
-      4: { img: "assets/map_day4.jpg", label: "Day 4 · 2/17(수)", theme: "풀빌라 입성, 호캉스 시작", stay: "뉴월드 리조트 (1/2박)" },
-      5: { img: "assets/map_day5.jpg", label: "Day 5 · 2/18(목)", theme: "호캉스, 그리고 디너 파티 & 쇼 관람", stay: "뉴월드 리조트 (2/2박)" },
-      6: { img: "assets/map_day6.jpg", label: "Day 6 · 2/19(금)", theme: "호캉스, 여행의 마무리와 귀국", stay: "기내 숙박 (2/20 아침 귀국)" }
+      1: { img: "artifacts/file_generation/ttl=63d/intermediate/map_day1.jpg", label: "Day 1 · 2/14(일)", theme: "시즌4 시작, 푸꾸옥 입성", stay: "소나시 아라 호텔 (1박)" },
+      2: { img: "artifacts/file_generation/ttl=63d/intermediate/map_day2.jpg", label: "Day 2 · 2/15(월)", theme: "중부에서 남부선셋타운으로, 렌트카 투어", stay: "루나 솔 선셋 아파트 (1/2박)" },
+      3: { img: "artifacts/file_generation/ttl=63d/intermediate/map_day3.jpg", label: "Day 3 · 2/16(화)", theme: "혼똔섬 테마파크, 선셋타운 키스브릿지", stay: "루나 솔 선셋 아파트 (2/2박)" },
+      4: { img: "artifacts/file_generation/ttl=63d/intermediate/map_day4.jpg", label: "Day 4 · 2/17(수)", theme: "풀빌라 입성, 호캉스 시작", stay: "뉴월드 리조트 (1/2박)" },
+      5: { img: "artifacts/file_generation/ttl=63d/intermediate/map_day5.jpg", label: "Day 5 · 2/18(목)", theme: "호캉스, 그리고 디너 파티 & 쇼 관람", stay: "뉴월드 리조트 (2/2박)" },
+      6: { img: "artifacts/file_generation/ttl=63d/intermediate/map_day6.jpg", label: "Day 6 · 2/19(금)", theme: "호캉스, 여행의 마무리와 귀국", stay: "기내 숙박 (2/20 아침 귀국)" }
     };
 
     // ===== 2. GROUNDED PLACES CATALOG (Real Google Maps 4.1~4.9★ ratings, reviews, hours, cons, menus, lat/lng) =====
@@ -2614,7 +2782,7 @@
       `).join('');
       dotsEl.querySelectorAll('.cn-dot').forEach(b => b.addEventListener('click', () => goCard(Number(b.dataset.cidx))));
 
-      const bannerSrc = (document.getElementById('heroBannerImg') && document.getElementById('heroBannerImg').src) || 'assets/banner.jpg';
+      const bannerSrc = (document.getElementById('heroBannerImg') && document.getElementById('heroBannerImg').src) || './assets/banner.jpg';
 
       if (cardIndex === 0) {
         // Card 0: 전체 일정 한눈에 보기
@@ -3253,6 +3421,366 @@
       });
       renderHonThom();
     })();
+  
+    if (typeof setTab === 'function') window.switchTab = setTab;
+
+    // ==================== 숙소 가이드 (3곳 통합) ====================
+    const ACCOM_GUIDE_DETAILS = [
+      {
+        id: 'ara',
+        badge: '#1 · 1일차 2/14(일) 1박',
+        badgeCls: 'bg-ocean-50 text-ocean-700 border-ocean-200',
+        name: '푸꾸옥 소나시 아라 호텔 & 스파 (Ara Hotel & Spa)',
+        sub: '중부 소나시 야시장 도보권 · 심야 도착 1박 가성비 거점',
+        price: '245,000원 (49,000원 × 5실)',
+        platform: '트립온 (푸꾸옥고스트) · 결제완료',
+        code: '2F89D5204E',
+        room: '트윈 4실 + 더블 1실 (총 5실 · 룸온리·조식 불포함)',
+        checkin: '14:00 ~ 익일 12:00 (심야 분할 체크인 통보 완료: 서울팀 23:15 / 부산팀 24:30)',
+        cancel: '2027.02.12(금)까지 100% 무료 환불',
+        contact: "카톡 플러스친구 '푸꾸옥 고스트 투어 & 픽업샌딩'",
+        address: '소나시 빌라 & 리조트 단지 내 (공항에서 차량 약 10~15분)',
+        perks: ['성인6·청소년2·초등2 총 10명 반영', '소나시 야시장·더 노블 이발소(08:00~22:00) 도보권', '2일차 13:00 16인승 렌트카 호텔 로비 짐픽업 출발'],
+        tips: [
+          '조식 불포함이라 2일차 아침은 도보권 현지 식당(냐항센 06:30~21:30 등) 또는 카페에서 가볍게 해결합니다.',
+          '오전 10시경 더 노블 이발소 & 스파(어른6 VIP 90분 + 아이4 BASIC 60분, 트립온 30% 할인) 이용 후 12시 체크아웃합니다.',
+          '서울팀(22:15 도착)이 먼저 도착해 체크인 후 휴식하고, 부산팀(23:30 도착)은 24:30경 합류합니다.'
+        ],
+        hasMapPreview: false
+      },
+      {
+        id: 'lunasol',
+        badge: '#2 · 2~3일차 2/15(월)~17(수) 2박',
+        badgeCls: 'bg-amber-50 text-amber-800 border-amber-200',
+        name: '루나 솔 선셋 앤 파이어워크 시그니처 (Luna Sol)',
+        sub: '남부 선셋타운 힐사이드 The Sky (S3·S4동) · 오션뷰 & 불꽃놀이 명당',
+        price: '약 860,400원 (실결제 VND 16,963,496)',
+        platform: '아고다 (Agoda) · 유지 확정',
+        code: '1774463478',
+        room: '2베드룸 오션뷰 발코니 × 2실 (각 80㎡ · 킹1+싱글2 · 성인8+아동2)',
+        checkin: '체크인 14:00 / 체크아웃 12:00 (1PM 얼리·레이트 혜택)',
+        cancel: '2027.02.07(일) 23:59까지 무료 취소',
+        contact: '+84 939 386 998 (호스트 직통)',
+        address: 'Sun Grand City Hillside Residence, The Sky S3·S4동 (선셋타운 언덕 위)',
+        perks: ['객실 발코니·야외 인피니티풀에서 매일 밤 불꽃놀이 관람', '안터이 케이블카역 도보 5~7분 / 버기 2분', '거실·주방 공간이 넓어 10인 가족 야식·휴식에 최적'],
+        tips: [
+          '2일차 17:00경 16인승 렌트카로 도착해 체크인 후 선셋타운 저녁(GÓC VIỆT 201 Sorrento / 부이페스트 야시장)을 즐깁니다.',
+          '언덕 지형이므로 아래 해안가(스페인 계단 방향)로 내려간 뒤 올라올 때는 부모님을 위해 버기를 호출하세요.',
+          '3일차 아침 08:45 출발해 케이블카역으로 이동, 혼똔섬 워터파크를 다녀온 뒤 15:30경 숙소 복귀 휴식합니다.'
+        ],
+        hasMapPreview: true
+      },
+      {
+        id: 'newworld',
+        badge: '#3 · 4~5일차 2/17(수)~19(금) 2박',
+        badgeCls: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        name: '푸꾸옥 뉴월드 리조트 (New World Phu Quoc Resort)',
+        sub: '남부 켐비치 · 5성급 4베드룸 프라이빗 풀빌라',
+        price: '1,693,022원 (포인트 3,000P 포함)',
+        platform: '트립온 (얼리버드 프로모션) · 결제완료',
+        code: '확정 1066905 / 예약 068202039F',
+        room: '디럭스 4베드룸 풀빌라 1채 (성인 8, 아동 2 · 1층 마스터룸+2층 3룸)',
+        checkin: '체크인 15:00 / 체크아웃 12:00 (체크인 전·아웃 후 짐보관 & 공용풀/워터파크 이용 공식 확인)',
+        cancel: '체크인 18일 전까지 무료 취소',
+        contact: 'reservations.phuquoc@newworldhotels.com · +84 297 371 6666',
+        address: 'Khem Beach, An Thoi, Phu Quoc (선셋타운에서 차량 약 10~12분)',
+        perks: ['매일 조식 포함 (The Bay Kitchen 07:00~10:00)', '588호 1순위 배정 요청 메모 완료 (589·590 / 601·602 차선)', '조명·배수 사전점검 약속 완료', '선셋타운(60분 간격) & 공항 무료 셔틀버스 운영'],
+        tips: [
+          '고무 미끄럼방지 매트는 비치되어 있지 않으므로, 체크인 시 부모님용 천 매트·추가 수건을 요청하세요.',
+          '5일차(2/18 목) 18:00 라페스타 힐튼 씨엘로(ET2FRS) 저녁 식사는 리조트 무료 셔틀 또는 그랩/버기로 이동합니다.',
+          '마지막 날(2/19 금) 12:00 체크아웃 후 리셉션에 짐을 맡기고 공용풀·워터파크·스파를 즐긴 뒤 공항으로 이동합니다.'
+        ],
+        hasMapPreview: false
+      }
+    ];
+
+    (function initAccomGuide() {
+      const container = document.getElementById('accomGuideCards');
+      const filterBar = document.getElementById('accomGuideFilterBar');
+      if (!container || !filterBar) return;
+      let activeFilter = 'all';
+
+      function renderAccomGuide() {
+        filterBar.querySelectorAll('.accom-filter-pill').forEach(btn => {
+          const on = btn.dataset.accomfilter === activeFilter;
+          btn.className = 'accom-filter-pill px-3 py-1 rounded-full text-xs font-bold transition ' + (on ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200');
+        });
+        const items = activeFilter === 'all' ? ACCOM_GUIDE_DETAILS : ACCOM_GUIDE_DETAILS.filter(a => a.id === activeFilter);
+        container.innerHTML = items.map(a => `
+          <article class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3.5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border mb-1 ${a.badgeCls}">${a.badge}</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${a.name}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">${a.sub}</p>
+              </div>
+              <div class="text-left sm:text-right">
+                <div class="text-base font-extrabold text-sunset-600">${a.price}</div>
+                <div class="text-[11px] text-slate-500">${a.platform}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <div><span class="text-slate-500 font-semibold">🛏️ 객실:</span> <strong class="text-slate-800">${a.room}</strong></div>
+              <div><span class="text-slate-500 font-semibold">🕒 시간:</span> <strong class="text-slate-800">${a.checkin}</strong></div>
+              <div><span class="text-slate-500 font-semibold">📍 위치:</span> <strong class="text-slate-800">${a.address}</strong></div>
+              <div><span class="text-slate-500 font-semibold">📞 연락:</span> <strong class="text-slate-800">${a.contact}</strong></div>
+              <div class="sm:col-span-2"><span class="text-slate-500 font-semibold">✅ 취소:</span> <strong class="text-emerald-700">${a.cancel}</strong></div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              ${a.perks.map(p => `<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-100 text-[11px] font-semibold">✓ ${p}</span>`).join('')}
+            </div>
+
+            <div class="rounded-xl bg-sky-50/60 border border-sky-100 p-3 space-y-1">
+              <div class="text-[11px] font-extrabold text-sky-900">💡 우리 가족 실전 이용 팁</div>
+              ${a.tips.map(t => `<p class="text-xs text-slate-700 leading-relaxed">• ${t}</p>`).join('')}
+            </div>
+
+            ${a.hasMapPreview ? `
+              <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-extrabold text-amber-900">🗺️ 루나솔(The Sky S3·S4) 숙소 주변 확대 지도</div>
+                    <div class="text-[11px] text-amber-800">인피니티풀·스페인 계단·케이블카역·시계탑 위치 확인</div>
+                  </div>
+                  <button type="button" onclick="window.openSunsetMapMode && window.openSunsetMapMode('hillside')" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition">📍 핀맵으로 크게 보기 →</button>
+                </div>
+                <img src="${(typeof ST_MAPS !== 'undefined' && ST_MAPS.hillside) ? ST_MAPS.hillside.img : ''}" data-lunasol-preview="1" alt="힐사이드 루나솔 S3 S4 숙소 주변 지도" class="w-full max-h-80 object-contain rounded-lg border border-amber-200 bg-white cursor-pointer" onclick="window.openSunsetMapMode && window.openSunsetMapMode('hillside')" />
+              </div>
+            ` : ''}
+
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-slate-100">
+              <button type="button" data-copy="${a.code}" data-label="${a.name} 예약번호" class="copy-btn px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-ocean-700 text-white text-xs font-bold transition">📋 예약번호 복사 (${a.code})</button>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      filterBar.addEventListener('click', (e) => {
+        const b = e.target.closest('.accom-filter-pill');
+        if (!b) return;
+        activeFilter = b.dataset.accomfilter;
+        renderAccomGuide();
+      });
+      document.querySelectorAll('.accom-jump-card').forEach(card => {
+        card.addEventListener('click', () => {
+          activeFilter = card.dataset.accomfilter;
+          renderAccomGuide();
+        });
+      });
+
+      container.addEventListener('click', (e) => {
+        const btn = e.target.closest('.copy-btn');
+        if (!btn) return;
+        const val = btn.dataset.copy || '';
+        const lbl = btn.dataset.label || '예약번호';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(() => { if (typeof showToast === 'function') showToast(lbl + ' 복사 완료: ' + val); });
+        } else if (typeof showToast === 'function') {
+          showToast(lbl + ': ' + val);
+        }
+      });
+
+      renderAccomGuide();
+      window.refreshAccomPreviewImg = () => {
+        const imgEl = container.querySelector('[data-lunasol-preview="1"]');
+        if (imgEl && typeof ST_MAPS !== 'undefined' && ST_MAPS.hillside) imgEl.src = ST_MAPS.hillside.img;
+      };
+    })();
+
+    // ==================== 선셋타운 가이드 (3종 공식 지도 스위처) ====================
+    const ST_CATS = {
+      stay:   { label: '🏨 숙소·교통', dot: 'bg-amber-600',  badge: 'bg-amber-50 text-amber-800 border-amber-200' },
+      dining: { label: '🍽️ 맛집·야시장', dot: 'bg-orange-600', badge: 'bg-orange-50 text-orange-800 border-orange-200' },
+      show:   { label: '🎆 공연·야경', dot: 'bg-purple-600', badge: 'bg-purple-50 text-purple-800 border-purple-200' },
+      spot:   { label: '📸 명소·산책', dot: 'bg-sky-600',    badge: 'bg-sky-50 text-sky-800 border-sky-200' }
+    };
+
+    const ST_MAPS = {
+      main: {
+        img: './assets/sunset_main_map.jpg',
+        alt: '선셋타운 공식 메인 지도 (2025 트로피카 페스트 영문판)',
+        caption: '📌 2025 트로피카 페스트 공식 안내도(영문판) 선셋타운 핵심 구역 크롭 원본',
+        pins: [
+          { id: 'st_cable', num: 1, name: '안터이 케이블카역 (Sunshine Station)', short: '케이블카역', cat: 'stay', x: 75.5, y: 20.5, hours: '08:30~17:30 (점심 휴식 11:30~13:30)', locationNote: '원본 지도 우측 상단 [SUNSHINE STATION / HON THOM CABLE CAR]', menu: '혼똔섬 해상 케이블카 승하차 (편도 약 15분)', tip: '3일차 09:00 탑승 → 15:00 복귀. 루나솔 숙소(언덕 위)에서 도보 5~7분, 버기 2분 거리입니다.' },
+          { id: 'st_gate', num: 2, name: '선셋타운 진입로 & Vietnam Select 마트', short: '진입로·마트', cat: 'stay', x: 8.5, y: 82.2, hours: '매일 08:00~22:00', locationNote: '원본 지도 좌측 하단 [SUNSET TOWN ENTRANCE ROAD / VIETNAM SELECT]', menu: '생수, 과일, 현지 간식, 특산품 마트', tip: '2일차 16인승 렌트카 진입 지점. 부족한 생수·음료를 숙소 근처에서 보충하기 좋습니다.' },
+          { id: 'st_vuifest', num: 3, name: '부이페스트 야시장 (Vui-Fest Bazaar)', short: '부이페스트', cat: 'dining', x: 20.0, y: 83.1, hours: '매일 16:00~24:00', locationNote: '원본 지도 좌측 하단 해안 [VUI-FEST BAZAAR]', menu: '해산물 바비큐, 반미, 망고주스, 기념품 노점', tip: '2일차 저녁 산책·야식 후보. 뉴월드행 무료 셔틀버스 정류장도 바로 인근에 있습니다.' },
+          { id: 'st_lafesta', num: 4, name: '라페스타 힐튼 · 씨엘로 (La Festa / Cielo)', short: '라페스타·씨엘로', cat: 'dining', x: 58.8, y: 15.2, hours: '5일차(2/18 목) 18:00 10인 확정 (ET2FRS)', locationNote: '원본 지도 상단 중앙 [LA FESTA PHU QUOC]', menu: '발코니 BBQ 3세트 + 단품 (예상 약 41.5만 원)', tip: '확정 예약! 발코니에서 바다 노을과 야간 불꽃놀이를 가장 편하게 감상하며 식사합니다.' },
+          { id: 'st_bavaria', num: 5, name: '선 바바리아 가스트로펍 (Sun Bavaria)', short: '선바바리아', cat: 'dining', x: 51.5, y: 46.5, hours: '매일 10:00~23:00', locationNote: '원본 지도 중앙 해변 [SUN BAVARIA GASTROPUB]', menu: '수제맥주(Sun KraftBeer), 소시지·해산물 플래터', tip: '심포니 오브 더 씨 해상쇼 바로 앞 명당. 씨엘로 예비 백업 및 야간 맥주 한잔 스팟입니다.' },
+          { id: 'st_bazaar', num: 6, name: '선셋 바자르 & 에릭 케이저 (소렌토 식당가)', short: '선셋바자르', cat: 'dining', x: 62.5, y: 20.5, hours: '07:00~22:00 (매장별 상이)', locationNote: '원본 지도 중앙 상단 [SUNSET BAZAAR / ERIC KAYSER BAKERY]', menu: '베이커리, 커피, 인근 201 Sorrento(GÓC VIỆT 쌀국수·분짜)', tip: '2일차 저녁 후보인 GÓC VIỆT(★4.7, 11:00~21:30, 배달 가능)이 바로 이 소렌토 라인에 있습니다.' },
+          { id: 'st_kissbridge', num: 7, name: '키스 브릿지 (Kiss Bridge)', short: '키스브릿지', cat: 'show', x: 66.0, y: 74.0, hours: '매일 07:00~22:00 (일몰 17:30~18:15 추천)', locationNote: '원본 지도 하단 바다 위 [KISS BRIDGE]', menu: '양쪽 다리가 30cm 간격으로 마주보는 선셋 명소', tip: '일몰 직전 17:30경 방문해 가족 단체사진을 찍고 바로 심포니 오브 더 씨 쇼로 이어가면 좋습니다.' },
+          { id: 'st_kos', num: 8, name: '키스 오브 더 씨 수상무대 (Kiss of the Sea)', short: '키스오브더씨', cat: 'show', x: 71.0, y: 47.5, hours: '매일 21:00~21:30 (화요일 휴무)', locationNote: '원본 지도 우측 중앙 해상 [SHOW KISS OF THE SEA]', menu: '초대형 워터스크린·불꽃·레이저 멀티미디어 쇼', tip: '루나솔 숙소 발코니나 해안 산책로에서도 21:30 피날레 불꽃놀이를 선명하게 볼 수 있습니다.' },
+          { id: 'st_symphony', num: 9, name: '심포니 오브 더 씨 (Symphony of the Sea)', short: '심포니오브더씨', cat: 'show', x: 56.5, y: 60.0, hours: '매일 19:45~20:10 (어웨이큰 씨 17:00)', locationNote: '원본 지도 중앙 해상 [SHOW SYMPHONY OF THE SEA]', menu: '제트스키·플라이보드·해상 불꽃쇼', tip: '키스브릿지 위 또는 선셋비치·선바바리아 앞에서 무료/관람석으로 볼 수 있는 역동적인 쇼입니다.' },
+          { id: 'st_square', num: 10, name: '키스 광장 & 펄 광장 (Kiss / Pearl Square)', short: '키스·펄광장', cat: 'spot', x: 66.5, y: 35.9, hours: '상시 개방 (야간 버스킹·라이브 수시)', locationNote: '원본 지도 중앙 [KISS SQUARE / PEARL SQUARE]', menu: '버스킹 공연, 분수·포토존, 야외 카페', tip: '경사가 완만해 부모님이 천천히 걸으며 야경과 거리공연을 즐기기 좋은 중심 광장입니다.' }
+        ]
+      },
+      hillside: {
+        img: '',
+        alt: '힐사이드 레지던스 루나솔 S3 S4 숙소 주변 상세 조감도',
+        caption: '📌 Sun Grand City Hillside Residence 공식 조감도 — 숙소(The Sky S3·S4) 도보 동선 확인용',
+        pins: [
+          { id: 'hs_s4', num: 1, name: '루나 솔 S4동 (The Sky S4)', short: '루나솔 S4', cat: 'stay', x: 23.8, y: 48.8, hours: '체크인 14:00 / 체크아웃 12:00', locationNote: '지도 좌측 중앙 [Phân khu THE SKY · S4]', menu: '2BR 오션뷰 아파트 · 불꽃놀이 조망', tip: '우리 가족 2~3일차 숙소 단지(S3·S4동). 호스트(+84 939 386 998) 안내에 따라 정확한 동·호수를 배정받습니다.' },
+          { id: 'hs_s3', num: 2, name: '루나 솔 S3동 (The Sky S3)', short: '루나솔 S3', cat: 'stay', x: 33.3, y: 55.8, hours: '체크인 14:00 / 체크아웃 12:00', locationNote: '지도 중앙 좌측 [Phân khu THE SKY · S3]', menu: '2BR 오션뷰 발코니 (80㎡, 킹1+싱글2)', tip: '야외 인피니티풀·스페인 계단과 가장 가까운 동입니다. 1층 로비에서 버기 승차가 편합니다.' },
+          { id: 'hs_pool', num: 3, name: '야외 인피니티 풀 (Bể bơi trên cao)', short: '인피니티풀', cat: 'spot', x: 34.8, y: 45.6, hours: '06:00~22:00 (투숙객 무료)', locationNote: 'S3·S4동 바로 앞 고층 데크 [Bể bơi trên cao]', menu: '오션뷰 인피니티풀 · 선베드', tip: '3일차 혼똔섬 복귀 후 쉬거나 저녁 불꽃놀이를 감상하기 좋은 숙소 전용 수영장입니다.' },
+          { id: 'hs_steps', num: 4, name: '스페인 계단 (Spanish Steps)', short: '스페인계단', cat: 'spot', x: 40.3, y: 52.0, hours: '상시 개방', locationNote: 'S3동 바로 옆 [Spanish Steps]', menu: '힐사이드 ↔ 해안가 직결 산책 계단', tip: '내려갈 때는 포토스팟으로 좋지만, 올라올 때는 계단이 길어 부모님은 반드시 버기를 이용하세요.' },
+          { id: 'hs_cable', num: 5, name: '안터이 케이블카역 (Ga đi cáp treo)', short: '케이블카역', cat: 'stay', x: 35.5, y: 4.0, hours: '08:30~17:30', locationNote: '지도 상단 좌중앙 [Ga đi cáp treo]', menu: '혼똔섬 케이블카 탑승장', tip: '숙소(S3·S4)에서 북서쪽으로 바로 이어집니다. 3일차 아침 08:45 출발하면 여유롭습니다.' },
+          { id: 'hs_clock', num: 6, name: '베니스 시계탑 & 센트럴 빌리지 (Tháp đồng hồ)', short: '시계탑', cat: 'spot', x: 77.3, y: 15.0, hours: '상시 개방 (야경 점등 18:00~)', locationNote: '지도 우측 상단 [Tháp đồng hồ / Central Village]', menu: '선셋타운 대표 시계탑 · 레스토랑·카페 밀집', tip: '시계탑 앞으로 내려오면 라페스타 힐튼, 키스 광장, 해안 식당가와 바로 연결됩니다.' },
+          { id: 'hs_pompei', num: 7, name: '폼페이 돌기둥 & 조개 광장 (Pompei)', short: '폼페이기둥', cat: 'spot', x: 19.0, y: 4.5, hours: '상시 개방', locationNote: '지도 좌측 상단 [Cột đá cổ Pompei / Quảng trường con sò]', menu: '이탈리아풍 포토존 · 해안 산책로', tip: '케이블카역 바로 옆이라 3일차 혼똔섬 다녀오는 길에 잠깐 들러 사진 찍기 좋습니다.' }
+        ]
+      },
+      wide: {
+        img: './assets/sunset_wide_map.jpg',
+        alt: '2025 선그룹 푸꾸옥 남부 전체 광역 3D 지도',
+        caption: '📌 2025 선그룹 공식 남부 광역 3D 안내도 — 선셋타운·혼똔섬·켐비치(뉴월드) 위치와 무료 셔틀 노선',
+        pins: [
+          { id: 'wd_lunasol', num: 1, name: '루나솔 숙소 (힐사이드 고층동)', short: '루나솔 숙소', cat: 'stay', x: 41.0, y: 45.5, hours: '2~3일차 (2/15~17) 2박', locationNote: '광역 지도 중앙 언덕 위 고층 아파트 단지 [36번 인근]', menu: 'The Sky S3·S4동 · 선셋타운 전체 조망', tip: '선셋타운 한가운데 언덕이라 케이블카·키스브릿지·부이페스트 어디든 버기로 3~5분 거리입니다.' },
+          { id: 'wd_sunset', num: 2, name: '선셋타운 핵심 (키스브릿지 · 라페스타)', short: '선셋타운 핵심', cat: 'show', x: 50.5, y: 64.0, hours: '일몰 17:30~ / 불꽃쇼 21:00', locationNote: '광역 지도 중앙 하단 바다 [2번 키스브릿지 · 3번 키스오브더씨]', menu: '라페스타 씨엘로(5일차 저녁), 심포니/키스 오브 더 씨', tip: '5일차 뉴월드 리조트에서 무료 셔틀로 다시 와서 씨엘로 디너를 즐기는 핵심 구역입니다.' },
+          { id: 'wd_vuifest', num: 3, name: '부이페스트 야시장 (선셋타운 남단)', short: '부이페스트', cat: 'dining', x: 25.5, y: 70.5, hours: '16:00~24:00', locationNote: '광역 지도 좌측 하단 해변 [1번·4번 인근]', menu: '야시장 먹거리 · 무료 셔틀 정류장', tip: '켐비치(뉴월드) 방면으로 넘어가는 도로 초입이자 무료 셔틀버스 주요 정차역입니다.' },
+          { id: 'wd_cable', num: 4, name: '안터이 케이블카역 (혼똔섬 출발)', short: '케이블카역', cat: 'stay', x: 50.5, y: 51.5, hours: '08:30~17:30', locationNote: '광역 지도 중앙 [7번 · 해상 케이블카 출발점]', menu: '세계 최장 해상 케이블카 → 혼똔섬 직결', tip: '지도 오른쪽 해상 케이블카 라인을 따라 15분 만에 혼똔섬 워터파크에 도착합니다.' },
+          { id: 'wd_honthom', num: 5, name: '혼똔섬 아쿠아토피아 워터파크 (3일차)', short: '혼똔섬 워터파크', cat: 'spot', x: 83.0, y: 25.5, hours: '워터파크 09:45~16:45', locationNote: '광역 지도 우측 상단 섬 [8번·48번 일대]', menu: '중앙 그늘 썬베드 베이스캠프 + 간편식', tip: '상단 [🏝️ 혼똔섬 가이드] 탭에서 워터파크 내부 11개 상세 핀을 확인할 수 있습니다.' },
+          { id: 'wd_newworld', num: 6, name: '켐비치 · 뉴월드 리조트 무료 셔틀 (4~5일차)', short: '뉴월드 무료셔틀', cat: 'stay', x: 90.2, y: 68.5, hours: '08:30~21:30 (60분 간격 무료 운행)', locationNote: '우측 하단 공식 무료 셔틀 노선표 [New World Phu Quoc Resort ↔ Sunset Town]', menu: '4~5일차 디럭스 4BR 풀빌라(588호 1순위)', tip: '뉴월드 리조트 로비에서 선셋타운(케이블카역·갤러리·부이페스트)까지 무료 셔틀이 매시간 다닙니다.' }
+        ]
+      }
+    };
+
+    (function initSunsetGuide() {
+      const modeBar = document.getElementById('stMapModeBar');
+      const filterBar = document.getElementById('stFilterBar');
+      const mapStage = document.getElementById('stMapStage');
+      const mapImg = document.getElementById('stMapImg');
+      const mapCaption = document.getElementById('stMapCaption');
+      const pinsLayer = document.getElementById('stPinsLayer');
+      const detailCard = document.getElementById('stDetailCard');
+      const spotList = document.getElementById('stSpotList');
+      const pinCount = document.getElementById('stPinCount');
+      const btnPins = document.getElementById('stTogglePins');
+      const btnLabels = document.getElementById('stToggleLabels');
+      const btnZoom = document.getElementById('stToggleZoom');
+      if (!modeBar || !pinsLayer) return;
+
+      const stState = { mode: 'main', cat: 'all', selectedId: 'st_cable', hidePins: false, showLabels: false, zoomed: false };
+
+      function renderSunset() {
+        const cfg = ST_MAPS[stState.mode];
+        if (mapImg.getAttribute('src') !== cfg.img) {
+          mapImg.src = cfg.img;
+          mapImg.alt = cfg.alt;
+        }
+        mapCaption.firstElementChild.textContent = cfg.caption;
+
+        modeBar.querySelectorAll('.st-mode-btn').forEach(btn => {
+          const on = btn.dataset.stmode === stState.mode;
+          if (on) {
+            btn.className = 'st-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow-sm transition';
+          } else if (btn.dataset.stmode === 'hillside') {
+            btn.className = 'st-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition';
+          } else if (btn.dataset.stmode === 'wide') {
+            btn.className = 'st-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-sky-50 text-sky-900 border border-sky-200 hover:bg-sky-100 transition';
+          } else {
+            btn.className = 'st-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-orange-50 text-orange-900 border border-orange-200 hover:bg-orange-100 transition';
+          }
+        });
+
+        const allPins = cfg.pins;
+        const visible = stState.cat === 'all' ? allPins : allPins.filter(p => p.cat === stState.cat);
+        if (!visible.some(p => p.id === stState.selectedId) && visible.length) {
+          stState.selectedId = visible[0].id;
+        }
+
+        filterBar.querySelectorAll('.st-filter-pill').forEach(btn => {
+          btn.classList.toggle('ring-2', btn.dataset.stcat === stState.cat);
+          btn.classList.toggle('ring-offset-1', btn.dataset.stcat === stState.cat);
+          btn.classList.toggle('ring-slate-900', btn.dataset.stcat === stState.cat);
+        });
+
+        pinCount.textContent = stState.hidePins ? '원본 지도만 표시 중' : visible.length + '개 지점 표시 중';
+        mapStage.classList.toggle('ht-labels-hidden', !stState.showLabels);
+        mapStage.classList.toggle('ht-pins-hidden', stState.hidePins);
+        mapStage.classList.toggle('zoomed', stState.zoomed);
+        btnPins.textContent = stState.hidePins ? '📍 핀 다시 보이기' : '👁️ 원본만 보기';
+        btnLabels.textContent = stState.showLabels ? '🏷️ 라벨 숨기기' : '🏷️ 라벨 보이기';
+        btnZoom.textContent = stState.zoomed ? '🔎 원래 크기 (1x)' : '🔍 원본 확대 (1.6x)';
+
+        pinsLayer.innerHTML = visible.map(pin => {
+          const st = ST_CATS[pin.cat];
+          const sel = pin.id === stState.selectedId ? 'selected' : '';
+          return '<button type="button" class="ht-pin-btn ' + sel + '" data-stid="' + pin.id + '" style="left:' + pin.x + '%;top:' + pin.y + '%;" aria-label="' + pin.name + '">'
+            + '<span class="ht-pin-dot ' + st.dot + '">' + pin.num + '</span>'
+            + '<span class="ht-pin-label">' + pin.short + '</span></button>';
+        }).join('');
+
+        const cur = visible.find(p => p.id === stState.selectedId) || allPins[0];
+        if (cur) {
+          const st = ST_CATS[cur.cat];
+          detailCard.innerHTML =
+            '<div class="flex items-center justify-between gap-2 mb-2">'
+            + '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold border ' + st.badge + '">' + st.label + '</span>'
+            + '<span class="text-xs font-extrabold text-slate-400">핀 #' + cur.num + '</span></div>'
+            + '<h3 class="text-base font-extrabold text-slate-900 leading-snug">' + cur.name + '</h3>'
+            + '<div class="mt-2.5 space-y-1.5 text-xs text-slate-700">'
+            + '<div class="bg-slate-50 rounded-xl p-2 border border-slate-100"><div class="text-[10.5px] font-bold text-slate-500">📍 공식 지도 기준 위치</div><div class="font-medium text-slate-800">' + cur.locationNote + '</div></div>'
+            + '<div><span class="font-bold text-slate-500">🕒 운영:</span> ' + cur.hours + '</div>'
+            + '<div><span class="font-bold text-slate-500">✨ 핵심:</span> ' + cur.menu + '</div>'
+            + '<div class="pt-1.5 border-t border-slate-100"><span class="font-bold text-orange-700">💡 가족 팁:</span> ' + cur.tip + '</div></div>';
+        }
+
+        spotList.innerHTML = visible.map(pin => {
+          const st = ST_CATS[pin.cat];
+          const cls = pin.id === stState.selectedId ? 'bg-orange-50 border-orange-300' : 'bg-white border-slate-100 hover:bg-slate-50';
+          return '<button type="button" data-stlist="' + pin.id + '" class="w-full text-left px-2.5 py-1.5 rounded-xl border transition flex items-center gap-2 ' + cls + '">'
+            + '<span class="w-5 h-5 rounded-full ' + st.dot + ' text-white text-[10.5px] font-extrabold flex items-center justify-center shrink-0">' + pin.num + '</span>'
+            + '<div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-900 truncate">' + pin.name + '</div><div class="text-[10.5px] text-slate-500 truncate">' + pin.hours + '</div></div></button>';
+        }).join('');
+      }
+
+      modeBar.addEventListener('click', (e) => {
+        const b = e.target.closest('.st-mode-btn');
+        if (!b) return;
+        stState.mode = b.dataset.stmode;
+        stState.cat = 'all';
+        stState.hidePins = false;
+        stState.selectedId = ST_MAPS[stState.mode].pins[0].id;
+        renderSunset();
+      });
+      filterBar.addEventListener('click', (e) => {
+        const b = e.target.closest('.st-filter-pill');
+        if (!b) return;
+        stState.cat = b.dataset.stcat;
+        stState.hidePins = false;
+        renderSunset();
+      });
+      btnPins.addEventListener('click', () => { stState.hidePins = !stState.hidePins; renderSunset(); });
+      btnLabels.addEventListener('click', () => { stState.showLabels = !stState.showLabels; renderSunset(); });
+      btnZoom.addEventListener('click', () => { stState.zoomed = !stState.zoomed; renderSunset(); });
+      pinsLayer.addEventListener('click', (e) => {
+        const b = e.target.closest('.ht-pin-btn');
+        if (!b) return;
+        stState.selectedId = b.dataset.stid;
+        renderSunset();
+      });
+      spotList.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-stlist]');
+        if (!b) return;
+        stState.selectedId = b.dataset.stlist;
+        stState.hidePins = false;
+        renderSunset();
+      });
+
+      window.openSunsetMapMode = function(mode) {
+        stState.mode = ST_MAPS[mode] ? mode : 'main';
+        stState.cat = 'all';
+        stState.hidePins = false;
+        stState.selectedId = ST_MAPS[stState.mode].pins[0].id;
+        if (window.switchTab) window.switchTab('sunset');
+        renderSunset();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      renderSunset();
+      if (window.refreshAccomPreviewImg) window.refreshAccomPreviewImg();
+    })();
+
   </script>
 </body>
 </html>
